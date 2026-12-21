@@ -78,10 +78,10 @@ router.delete('/', authenticateToken, isAdmin, async (req, res) => {
             const days = parseInt(keepDays);
             if (isNaN(days) || days < 0) return res.status(400).json({ error: 'Số ngày không hợp lệ' });
             
-            const result = await pool.query(`
-                DELETE FROM audit_logs 
-                WHERE created_at < NOW() - INTERVAL '${days} days'
-            `);
+            const result = await pool.query(
+                `DELETE FROM audit_logs WHERE created_at < NOW() - make_interval(days => $1)`,
+                [days]
+            );
             return res.json({ message: `Đã xoá ${result.rowCount} bản ghi cũ hơn ${days} ngày` });
         }
     } catch (err) {

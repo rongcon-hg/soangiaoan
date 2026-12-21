@@ -6,6 +6,17 @@ const JWT_SECRET = process.env.JWT_SECRET || 'secret_key';
 
 const mailer = require('../utils/mailer');
 
+// Lightweight in-memory TTL cache for rarely changing admin config (60s)
+const configCache = {
+    adminKey: { value: undefined, expiresAt: 0 },
+    googleOAuth: { value: null, expiresAt: 0 }
+};
+const CONFIG_CACHE_TTL_MS = 60 * 1000;
+function invalidateAdminConfigCache() {
+    configCache.adminKey.expiresAt = 0;
+    configCache.googleOAuth.expiresAt = 0;
+}
+
 exports.register = async (req, res) => {
     const { username, password, email, full_name, phone, department_id } = req.body;
     
@@ -126,7 +137,6 @@ exports.login = async (req, res) => {
             return res.status(403).json({ message: 'Đã gửi mã OTP mới vào email của bạn. Vui lòng kiểm tra và xác thực để đăng nhập', requiresOtp: true, username: user.username });
         }
 
-        await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMP').catch(()=>{});
         await pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [user.id]);
         req.user = user; // Attach for audit log
         const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: '24h' });
@@ -144,6 +154,9 @@ exports.updateApiKey = async (req, res) => {
         const cleanedKey = apiKey ? apiKey.trim() : null;
         const query = `UPDATE users SET gemini_api_key = $1 WHERE id = $2`;
         await pool.query(query, [cleanedKey, userId]);
+        if (req.user.role === 'Admin' || req.user.username === 'qtv') {
+            invalidateAdminConfigCache();
+        }
         res.json({ message: 'Cập nhật API Key thành công', gemini_api_key: cleanedKey });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -164,55 +177,26 @@ function toDirectDriveUrl(url) {
 
 exports.me = async (req, res) => {
     try {
-        await pool.query(`
-            ALTER TABLE users 
-            ADD COLUMN IF NOT EXISTS signature TEXT,
-            ADD COLUMN IF NOT EXISTS signature_filename TEXT,
-            ADD COLUMN IF NOT EXISTS department_id INTEGER REFERENCES departments(id) ON DELETE SET NULL,
-            ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ,
-            ADD COLUMN IF NOT EXISTS tokens_used BIGINT DEFAULT 0;
-        `).catch(() => {});
-        
-        // Auto set expires_at if missing
-        await pool.query(`
-            UPDATE users SET expires_at = '2099-12-31 23:59:59' WHERE role = 'Admin' AND (expires_at IS NULL OR expires_at < '2090-01-01');
-            UPDATE users SET expires_at = CURRENT_TIMESTAMP + INTERVAL '1 month' WHERE role != 'Admin' AND expires_at IS NULL;
-        `).catch(() => {});
-
-        let user;
-        try {
-            const query = `SELECT id, username, role, gemini_api_key, full_name, department, department_id, phone, email, avatar, signature, signature_filename, settings, expires_at, tokens_used FROM users WHERE id = $1`;
-            const result = await pool.query(query, [req.user.id]);
-            user = result.rows[0];
-        } catch (colErr) {
-            // Auto run migration if columns missing
-            await pool.query(`
-                ALTER TABLE users 
-                ADD COLUMN IF NOT EXISTS signature TEXT,
-                ADD COLUMN IF NOT EXISTS signature_filename TEXT;
-            `).catch(() => {});
-
-            console.error("Error in me query:", colErr);
-            const fallbackQuery = `SELECT id, username, role, gemini_api_key, full_name, department, phone, email, avatar, settings FROM users WHERE id = $1`;
-            const fallbackRes = await pool.query(fallbackQuery, [req.user.id]);
-            user = fallbackRes.rows[0];
-            if (user) {
-                user.signature = null;
-                user.signature_filename = null;
-            }
-        }
+        const query = `SELECT id, username, role, gemini_api_key, full_name, department, department_id, phone, email, avatar, signature, signature_filename, settings, expires_at, tokens_used FROM users WHERE id = $1`;
+        const result = await pool.query(query, [req.user.id]);
+        const user = result.rows[0];
 
         if (!user) return res.status(404).json({ message: 'User not found' });
-        
+
         // Normalize signature & avatar to direct image links
         if (user.signature) user.signature = toDirectDriveUrl(user.signature);
         if (user.avatar) user.avatar = toDirectDriveUrl(user.avatar);
 
-        // Lấy key của user 'qtv' hoặc Admin để fallback nếu user không có
-        const adminQuery = `SELECT gemini_api_key FROM users WHERE (username = 'qtv' OR role = 'Admin') AND gemini_api_key IS NOT NULL AND gemini_api_key != '' ORDER BY CASE WHEN username = 'qtv' THEN 1 ELSE 2 END LIMIT 1`;
-        const adminRes = await pool.query(adminQuery);
-        if (adminRes.rows.length > 0) {
-            user.admin_gemini_api_key = adminRes.rows[0].gemini_api_key;
+        // Cached lookup of admin fallback Gemini API key (refreshed every 60s or on admin update)
+        const now = Date.now();
+        if (configCache.adminKey.expiresAt > now) {
+            if (configCache.adminKey.value) user.admin_gemini_api_key = configCache.adminKey.value;
+        } else {
+            const adminQuery = `SELECT gemini_api_key FROM users WHERE (username = 'qtv' OR role = 'Admin') AND gemini_api_key IS NOT NULL AND gemini_api_key != '' ORDER BY CASE WHEN username = 'qtv' THEN 1 ELSE 2 END LIMIT 1`;
+            const adminRes = await pool.query(adminQuery);
+            const fallbackKey = adminRes.rows[0]?.gemini_api_key || null;
+            configCache.adminKey = { value: fallbackKey, expiresAt: now + CONFIG_CACHE_TTL_MS };
+            if (fallbackKey) user.admin_gemini_api_key = fallbackKey;
         }
 
         // Kiểm tra hết hạn (Admin không bao giờ hết hạn)
@@ -314,6 +298,9 @@ exports.updateSettings = async (req, res) => {
     try {
         const query = `UPDATE users SET settings = $1 WHERE id = $2`;
         await pool.query(query, [JSON.stringify(settings), req.user.id]);
+        if (req.user.role === 'Admin' || req.user.username === 'qtv') {
+            invalidateAdminConfigCache();
+        }
         res.json({ message: 'Settings updated successfully' });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -362,6 +349,10 @@ exports.testSmtpConnection = async (req, res) => {
 
 // Helper to retrieve Google OAuth configuration from Admin settings or env
 async function getGoogleOAuthConfig() {
+    const now = Date.now();
+    if (configCache.googleOAuth.value && configCache.googleOAuth.expiresAt > now) {
+        return configCache.googleOAuth.value;
+    }
     try {
         const adminQuery = "SELECT settings FROM users WHERE (username = 'qtv' OR role = 'Admin') AND settings IS NOT NULL ORDER BY CASE WHEN username = 'qtv' THEN 1 ELSE 2 END LIMIT 1";
         const adminRes = await pool.query(adminQuery);
@@ -369,11 +360,13 @@ async function getGoogleOAuthConfig() {
         if (adminRes.rows.length > 0 && adminRes.rows[0].settings) {
             settings = typeof adminRes.rows[0].settings === 'string' ? JSON.parse(adminRes.rows[0].settings) : adminRes.rows[0].settings;
         }
-        return {
+        const cfg = {
             enabled: settings.google_login_enabled !== undefined ? (settings.google_login_enabled === true || settings.google_login_enabled === 'true' || settings.google_login_enabled === '1') : false,
             clientId: settings.google_client_id || process.env.GOOGLE_CLIENT_ID || '',
             clientSecret: settings.google_client_secret || process.env.GOOGLE_CLIENT_SECRET || ''
         };
+        configCache.googleOAuth = { value: cfg, expiresAt: now + CONFIG_CACHE_TTL_MS };
+        return cfg;
     } catch(e) {
         console.error('Error fetching Google config:', e);
         return {
@@ -455,10 +448,6 @@ exports.googleAuthCallback = async (req, res) => {
         if (!profile || !profile.email) {
             return res.redirect('/login?error=' + encodeURIComponent('Không lấy được thông tin email từ tài khoản Google.'));
         }
-
-        // Auto ensure google_id column exists
-        await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255);`).catch(() => {});
-        await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMP').catch(()=>{});
 
         // 1. Check if user already exists with matching google_id or email
         const userQuery = `SELECT * FROM users WHERE google_id = $1 OR LOWER(email) = LOWER($2) LIMIT 1`;
@@ -691,14 +680,10 @@ exports.restoreBackup = async (req, res) => {
 exports.logUsage = async (req, res) => {
     try {
         const { tokens, feature } = req.body;
-        if (!tokens || isNaN(tokens)) return res.json({ success: false });
-        
-        // Add column tokens_used if it doesn't exist yet
-        try {
-            await pool.query(`ALTER TABLE users ADD COLUMN tokens_used INTEGER DEFAULT 0`);
-        } catch(e) {} // Ignore if already exists
+        const parsedTokens = parseInt(tokens, 10);
+        if (!parsedTokens || parsedTokens <= 0) return res.json({ success: false });
 
-        await pool.query('UPDATE users SET tokens_used = COALESCE(tokens_used, 0) + $1 WHERE id = $2', [parseInt(tokens), req.user.id]);
+        await pool.query('UPDATE users SET tokens_used = COALESCE(tokens_used, 0) + $1 WHERE id = $2', [parsedTokens, req.user.id]);
         
         // In the future, we can insert into audit_logs here
         res.json({ success: true });

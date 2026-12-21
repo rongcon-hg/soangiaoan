@@ -2,7 +2,10 @@ const ejs = require('ejs');
 const path = require('path');
 const pool = require('../config/database');
 
-// Hàm lấy cấu hình SMTP từ admin
+// Cached pooled SMTP transporter to avoid opening new TLS handshakes on every email
+let cachedTransporter = null;
+let cachedConfigKey = '';
+
 async function getSmtpConfig() {
     const adminQuery = `SELECT settings FROM users WHERE role = 'Admin' LIMIT 1`;
     const res = await pool.query(adminQuery);
@@ -12,10 +15,11 @@ async function getSmtpConfig() {
         throw new Error('SMTP chưa được cấu hình bởi Admin');
     }
 
+    const port = parseInt(settings.smtp_port, 10) || 465;
     return {
         host: settings.smtp_host,
-        port: parseInt(settings.smtp_port) || 465,
-        secure: parseInt(settings.smtp_port) === 465, // true for 465, false for other ports
+        port,
+        secure: port === 465,
         auth: {
             user: settings.smtp_user,
             pass: settings.smtp_pass
@@ -24,27 +28,40 @@ async function getSmtpConfig() {
     };
 }
 
-// Hàm gửi email chung
-exports.sendMail = async (to, subject, templateName, templateData) => {
-    try {
-        const config = await getSmtpConfig();
-        
+function getTransporter(config) {
+    const key = `${config.host}:${config.port}:${config.auth.user}:${config.auth.pass}`;
+    if (!cachedTransporter || cachedConfigKey !== key) {
         const nodemailer = require('nodemailer');
-        const transporter = nodemailer.createTransport({
+        if (cachedTransporter && typeof cachedTransporter.close === 'function') {
+            cachedTransporter.close();
+        }
+        cachedTransporter = nodemailer.createTransport({
+            pool: true,
+            maxConnections: 3,
+            maxMessages: 100,
             host: config.host,
             port: config.port,
             secure: config.secure,
             auth: config.auth
         });
+        cachedConfigKey = key;
+    }
+    return cachedTransporter;
+}
 
-        // Render EJS template thành HTML
+// Hàm gửi email chung
+exports.sendMail = async (to, subject, templateName, templateData) => {
+    try {
+        const config = await getSmtpConfig();
+        const transporter = getTransporter(config);
+
         const templatePath = path.join(__dirname, '..', 'views', 'emails', `${templateName}.ejs`);
         const htmlContent = await ejs.renderFile(templatePath, templateData);
 
         const mailOptions = {
             from: `"${config.senderName}" <${config.auth.user}>`,
-            to: to,
-            subject: subject,
+            to,
+            subject,
             html: htmlContent
         };
 

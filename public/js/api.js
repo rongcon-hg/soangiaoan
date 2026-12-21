@@ -16,10 +16,17 @@ function initActivityTracker() {
     // Update immediately
     localStorage.setItem('last_active_time', Date.now());
     
-    // Heartbeat every 10 seconds while the page is open
+    // Heartbeat every 30s only when tab is visible to reduce idle writes/CPU
     setInterval(() => {
-        localStorage.setItem('last_active_time', Date.now());
-    }, 10000);
+        if (!document.hidden) {
+            localStorage.setItem('last_active_time', Date.now());
+        }
+    }, 30000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && localStorage.getItem('token')) {
+            localStorage.setItem('last_active_time', Date.now());
+        }
+    });
 }
 initActivityTracker();
 
@@ -125,6 +132,7 @@ async function checkAuth(redirectIfNotAuth = true) {
         }
 
         if (typeof updateExpiryUI === 'function') { updateExpiryUI(currentUser); }
+        if (typeof loadNotifications === 'function') { loadNotifications(); }
 
         return currentUser;
     } catch (err) {

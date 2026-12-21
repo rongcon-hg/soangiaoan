@@ -4,15 +4,15 @@ const pool = require('../config/database');
 
 exports.getScheduleByProjectId = async (req, res) => {
     const projectId = req.params.projectId;
-    
-    try {
-        const query = `SELECT * FROM schedules WHERE project_id = $1`;
-        const result = await pool.query(query, [projectId]);
-        const row = result.rows[0];
 
+    try {
+        const result = await pool.query(`SELECT * FROM schedules WHERE project_id = $1`, [projectId]);
+        const row = result.rows[0];
         if (!row) return res.json(null);
-        
-        try { row.schedule_data = typeof row.schedule_data === 'string' ? JSON.parse(row.schedule_data) : row.schedule_data; } catch(e) { }
+
+        try {
+            row.schedule_data = typeof row.schedule_data === 'string' ? JSON.parse(row.schedule_data) : row.schedule_data;
+        } catch (e) {}
         res.json(row);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -22,46 +22,39 @@ exports.getScheduleByProjectId = async (req, res) => {
 exports.saveSchedule = async (req, res) => {
     const projectId = req.params.projectId;
     const { schedule_data } = req.body;
-    
     const scheduleStr = JSON.stringify(schedule_data);
-    
-    try {
-        const checkQuery = `SELECT id FROM schedules WHERE project_id = $1`;
-        const result = await pool.query(checkQuery, [projectId]);
-        const row = result.rows[0];
 
-        if (row) {
-            // Update
-            const updateQuery = `UPDATE schedules SET schedule_data = $1, updated_at = CURRENT_TIMESTAMP WHERE project_id = $2`;
-            await pool.query(updateQuery, [scheduleStr, projectId]);
-            res.json({ message: 'Schedule updated successfully' });
-        } else {
-            // Insert
-            const insertQuery = `INSERT INTO schedules (project_id, schedule_data) VALUES ($1, $2)`;
-            await pool.query(insertQuery, [projectId, scheduleStr]);
-            res.status(201).json({ message: 'Schedule saved successfully' });
-        }
+    try {
+        // Atomic upsert (requires unique index on schedules.project_id)
+        const result = await pool.query(
+            `INSERT INTO schedules (project_id, schedule_data, updated_at)
+             VALUES ($1, $2, CURRENT_TIMESTAMP)
+             ON CONFLICT (project_id)
+             DO UPDATE SET schedule_data = EXCLUDED.schedule_data, updated_at = CURRENT_TIMESTAMP
+             RETURNING (xmax = 0) AS inserted`,
+            [projectId, scheduleStr]
+        );
+        const inserted = result.rows[0]?.inserted;
+        res.status(inserted ? 201 : 200).json({
+            message: inserted ? 'Schedule saved successfully' : 'Schedule updated successfully'
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
-
 
 // --- Giáo án (Lessons) ---
 
 exports.getLessonByTT = async (req, res) => {
     const projectId = req.params.projectId;
     const scheduleTT = req.params.tt;
-    
-    try {
-        const query = `SELECT * FROM lessons WHERE project_id = $1 AND schedule_tt = $2`;
-        const result = await pool.query(query, [projectId, scheduleTT]);
-        const row = result.rows[0];
 
-        if (!row) return res.json(null);
-        
-        // Không JSON.parse nếu lesson_data là chuỗi HTML thuần
-        res.json(row);
+    try {
+        const result = await pool.query(
+            `SELECT * FROM lessons WHERE project_id = $1 AND schedule_tt = $2`,
+            [projectId, scheduleTT]
+        );
+        res.json(result.rows[0] || null);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -70,19 +63,35 @@ exports.getLessonByTT = async (req, res) => {
 exports.getExportData = async (req, res) => {
     const projectId = req.params.projectId;
     try {
-        // Fetch project metadata
-        const projRes = await pool.query(`SELECT p.*, u.full_name, u.department FROM projects p JOIN users u ON p.user_id = u.id WHERE p.id = $1`, [projectId]);
+        const [projRes, lessonsRes, schedRes] = await Promise.all([
+            pool.query(
+                `SELECT p.*, u.full_name, u.department
+                 FROM projects p
+                 JOIN users u ON p.user_id = u.id
+                 WHERE p.id = $1`,
+                [projectId]
+            ),
+            pool.query(
+                `SELECT schedule_tt, lesson_data
+                 FROM lessons
+                 WHERE project_id = $1 AND lesson_data IS NOT NULL AND lesson_data != ''
+                 ORDER BY schedule_tt ASC`,
+                [projectId]
+            ),
+            pool.query(
+                `SELECT schedule_data FROM schedules WHERE project_id = $1`,
+                [projectId]
+            )
+        ]);
+
         if (projRes.rows.length === 0) return res.status(404).json({ error: 'Project not found' });
-        
-        // Fetch all lesson_data for this project ordered by schedule_tt
-        const lessonsRes = await pool.query(`SELECT schedule_tt, lesson_data FROM lessons WHERE project_id = $1 AND lesson_data IS NOT NULL AND lesson_data != '' ORDER BY schedule_tt ASC`, [projectId]);
-        
-        // Fetch schedule to determine Book Type
-        const schedRes = await pool.query(`SELECT schedule_data FROM schedules WHERE project_id = $1`, [projectId]);
-        let bookType = "LÝ THUYẾT"; // Default
+
+        let bookType = "LÝ THUYẾT";
         if (schedRes.rows.length > 0 && schedRes.rows[0].schedule_data) {
             try {
-                const schedArr = typeof schedRes.rows[0].schedule_data === 'string' ? JSON.parse(schedRes.rows[0].schedule_data) : schedRes.rows[0].schedule_data;
+                const schedArr = typeof schedRes.rows[0].schedule_data === 'string'
+                    ? JSON.parse(schedRes.rows[0].schedule_data)
+                    : schedRes.rows[0].schedule_data;
                 let totalLt = 0, totalTh = 0, totalKt = 0;
                 if (Array.isArray(schedArr)) {
                     for (const session of schedArr) {
@@ -92,9 +101,11 @@ exports.getExportData = async (req, res) => {
                             th = Number(session.overrideCounts.TH) || Number(session.overrideCounts.th) || 0;
                             kt = Number(session.overrideCounts.KT) || Number(session.overrideCounts.kt) || 0;
                         } else if (Array.isArray(session.units)) {
-                            lt = session.units.filter(u => u.type === 'LT').length;
-                            th = session.units.filter(u => u.type === 'TH').length;
-                            kt = session.units.filter(u => u.type === 'KT').length;
+                            for (const u of session.units) {
+                                if (u.type === 'LT') lt++;
+                                else if (u.type === 'TH') th++;
+                                else if (u.type === 'KT') kt++;
+                            }
                         } else {
                             lt = Number(session.lt) || Number(session.LT) || 0;
                             th = Number(session.th) || Number(session.TH) || 0;
@@ -108,13 +119,13 @@ exports.getExportData = async (req, res) => {
                     else if (totalLt === 0 && (totalTh > 0 || totalKt > 0)) bookType = "THỰC HÀNH";
                     else bookType = "LÝ THUYẾT";
                 }
-            } catch(e) {}
+            } catch (e) {}
         }
-        
+
         res.json({
             project: projRes.rows[0],
             lessons: lessonsRes.rows,
-            bookType: bookType
+            bookType
         });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -123,10 +134,11 @@ exports.getExportData = async (req, res) => {
 
 exports.getAllLessonsByProject = async (req, res) => {
     const projectId = req.params.projectId;
-    
     try {
-        const query = `SELECT schedule_tt, updated_at, status FROM lessons WHERE project_id = $1 ORDER BY schedule_tt ASC`;
-        const result = await pool.query(query, [projectId]);
+        const result = await pool.query(
+            `SELECT schedule_tt, updated_at, status FROM lessons WHERE project_id = $1 ORDER BY schedule_tt ASC`,
+            [projectId]
+        );
         res.json(result.rows);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -137,24 +149,22 @@ exports.saveLesson = async (req, res) => {
     const projectId = req.params.projectId;
     const scheduleTT = req.params.tt;
     const { lesson_data } = req.body;
-    
-    // Lưu trực tiếp string HTML hoặc stringify nếu là object
     const lessonStr = typeof lesson_data === 'string' ? lesson_data : JSON.stringify(lesson_data);
-    
-    try {
-        const checkQuery = `SELECT id FROM lessons WHERE project_id = $1 AND schedule_tt = $2`;
-        const result = await pool.query(checkQuery, [projectId, scheduleTT]);
-        const row = result.rows[0];
 
-        if (row) {
-            const updateQuery = `UPDATE lessons SET lesson_data = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`;
-            await pool.query(updateQuery, [lessonStr, row.id]);
-            res.json({ message: 'Lesson updated successfully' });
-        } else {
-            const insertQuery = `INSERT INTO lessons (project_id, schedule_tt, lesson_data) VALUES ($1, $2, $3)`;
-            await pool.query(insertQuery, [projectId, scheduleTT, lessonStr]);
-            res.status(201).json({ message: 'Lesson saved successfully' });
-        }
+    try {
+        // Atomic upsert using existing UNIQUE(project_id, schedule_tt) constraint
+        const result = await pool.query(
+            `INSERT INTO lessons (project_id, schedule_tt, lesson_data, updated_at)
+             VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+             ON CONFLICT (project_id, schedule_tt)
+             DO UPDATE SET lesson_data = EXCLUDED.lesson_data, updated_at = CURRENT_TIMESTAMP
+             RETURNING (xmax = 0) AS inserted`,
+            [projectId, scheduleTT, lessonStr]
+        );
+        const inserted = result.rows[0]?.inserted;
+        res.status(inserted ? 201 : 200).json({
+            message: inserted ? 'Lesson saved successfully' : 'Lesson updated successfully'
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

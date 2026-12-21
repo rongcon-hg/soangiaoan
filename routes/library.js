@@ -6,64 +6,75 @@ const authenticateToken = require('../middlewares/auth');
 // Lấy danh sách giáo án cộng đồng
 router.get('/', authenticateToken, async (req, res) => {
     try {
-        const result = await pool.query(`
-            SELECT l.id as lesson_id, l.project_id, l.schedule_tt, l.updated_at, l.pdf_link,
-                   p.name as project_name, p.system_type,
-                   u.full_name as author_name, u.username, d.name as department_name,
-                   s.schedule_data
-            FROM lessons l
-            JOIN projects p ON l.project_id = p.id
-            JOIN users u ON p.user_id = u.id
-            LEFT JOIN departments d ON u.department_id = d.id
-            LEFT JOIN schedules s ON s.project_id = p.id
-            WHERE l.is_public = true
-            ORDER BY l.updated_at DESC
-        `);
-        
-        const rows = result.rows.map(row => {
-            let gaType = "Lý thuyết"; // Default
-            try {
-                if (row.schedule_data) {
-                    const schedArr = typeof row.schedule_data === 'string' ? JSON.parse(row.schedule_data) : row.schedule_data;
-                    const session = Array.isArray(schedArr) ? (schedArr.find(s => parseInt(s.tt || s.scheduleTT) === row.schedule_tt) || schedArr[row.schedule_tt - 1]) : null;
+        // Fetch public lessons without repeating large schedule_data blobs across sibling rows
+        const [lessonsRes, schedulesRes] = await Promise.all([
+            pool.query(`
+                SELECT l.id as lesson_id, l.project_id, l.schedule_tt, l.updated_at, l.pdf_link,
+                       p.name as project_name, p.system_type,
+                       u.full_name as author_name, u.username, d.name as department_name
+                FROM lessons l
+                JOIN projects p ON l.project_id = p.id
+                JOIN users u ON p.user_id = u.id
+                LEFT JOIN departments d ON u.department_id = d.id
+                WHERE l.is_public = true
+                ORDER BY l.updated_at DESC
+            `),
+            pool.query(`
+                SELECT DISTINCT s.project_id, s.schedule_data
+                FROM schedules s
+                WHERE s.project_id IN (SELECT DISTINCT project_id FROM lessons WHERE is_public = true)
+            `)
+        ]);
 
-                    let targetSession = null;
-                    if (session) {
-                        targetSession = session;
-                    } else if (schedArr && schedArr.sessions) {
-                        targetSession = schedArr.sessions.find(s => parseInt(s.scheduleTT || s.tt) === row.schedule_tt);
-                    }
-                    
-                    if (targetSession) {
-                        let lt = 0, th = 0, kt = 0;
-                        if (targetSession.overrideCounts) {
-                            lt = Number(targetSession.overrideCounts.LT) || 0;
-                            th = Number(targetSession.overrideCounts.TH) || 0;
-                            kt = Number(targetSession.overrideCounts.KT) || 0;
-                        } else if (targetSession.units) {
-                            targetSession.units.forEach(u => {
-                                if (u.type === 'LT') lt++;
-                                else if (u.type === 'TH') th++;
-                                else if (u.type === 'KT') kt++;
-                            });
-                        } else {
-                            // Fallback if stored differently
-                            lt = Number(targetSession.lt) || Number(targetSession.LT) || 0;
-                            th = Number(targetSession.th) || Number(targetSession.TH) || 0;
-                            kt = Number(targetSession.kt) || Number(targetSession.KT) || 0;
-                        }
-                        
-                        if (lt > 0 && th > 0) gaType = "Tích hợp";
-                        else if (th > 0 || kt > 0) gaType = "Thực hành";
-                    }
+        const schedMap = new Map();
+        for (const s of schedulesRes.rows) {
+            if (!s.schedule_data) continue;
+            try {
+                const parsed = typeof s.schedule_data === 'string' ? JSON.parse(s.schedule_data) : s.schedule_data;
+                schedMap.set(s.project_id, parsed);
+            } catch (e) {}
+        }
+
+        const rows = lessonsRes.rows.map(row => {
+            let gaType = "Lý thuyết";
+            const schedArr = schedMap.get(row.project_id);
+            if (schedArr) {
+                const session = Array.isArray(schedArr)
+                    ? (schedArr.find(s => parseInt(s.tt || s.scheduleTT) === row.schedule_tt) || schedArr[row.schedule_tt - 1])
+                    : null;
+
+                let targetSession = session;
+                if (!targetSession && schedArr.sessions) {
+                    targetSession = schedArr.sessions.find(s => parseInt(s.scheduleTT || s.tt) === row.schedule_tt);
                 }
-            } catch(e) {}
-            
-            delete row.schedule_data;
+
+                if (targetSession) {
+                    let lt = 0, th = 0, kt = 0;
+                    if (targetSession.overrideCounts) {
+                        lt = Number(targetSession.overrideCounts.LT) || 0;
+                        th = Number(targetSession.overrideCounts.TH) || 0;
+                        kt = Number(targetSession.overrideCounts.KT) || 0;
+                    } else if (targetSession.units) {
+                        targetSession.units.forEach(u => {
+                            if (u.type === 'LT') lt++;
+                            else if (u.type === 'TH') th++;
+                            else if (u.type === 'KT') kt++;
+                        });
+                    } else {
+                        lt = Number(targetSession.lt) || Number(targetSession.LT) || 0;
+                        th = Number(targetSession.th) || Number(targetSession.TH) || 0;
+                        kt = Number(targetSession.kt) || Number(targetSession.KT) || 0;
+                    }
+
+                    if (lt > 0 && th > 0) gaType = "Tích hợp";
+                    else if (th > 0 || kt > 0) gaType = "Thực hành";
+                }
+            }
+
             row.ga_type = gaType;
             return row;
         });
-        
+
         res.json(rows);
     } catch (err) {
         res.status(500).json({ error: err.message });

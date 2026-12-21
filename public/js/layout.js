@@ -279,7 +279,7 @@ function initDarkMode() {
         body.dark-mode .nav-item { color: var(--text); }
         body.dark-mode .nav-item:hover { background: #334155; }
         body.dark-mode .nav-item.active { background: #3b82f6; color: #fff; }
-        body.dark-mode .top-header { background: var(--white); border-bottom: 1px solid var(--border); }
+        body.dark-mode .topbar, body.dark-mode .top-header { background: var(--white); border-bottom: 1px solid var(--border); }
         body.dark-mode .stat-card, body.dark-mode .card, body.dark-mode .panel { background: var(--white); border-color: var(--border); color: var(--text); }
         body.dark-mode table { background-color: var(--bg) !important; }
         body.dark-mode table, body.dark-mode th, body.dark-mode td { border-color: var(--border) !important; color: var(--text) !important; }
@@ -291,6 +291,7 @@ function initDarkMode() {
         body.dark-mode .modal-content { background: var(--white); color: var(--text); }
         body.dark-mode .modal-header, body.dark-mode .modal-footer { border-color: var(--border); }
         body.dark-mode .btn-secondary { background: #334155; color: #e2e8f0; border-color: #475569; }
+        body.dark-mode .notif-dropdown { background: var(--white); border-color: var(--border); color: var(--text); }
     `;
     document.head.appendChild(style);
     
@@ -483,11 +484,24 @@ async function selectBillingPackage(pkgId) {
 }
 
 function copyToClipboard(text, btn) {
-    navigator.clipboard.writeText(text).then(() => {
+    const showCopied = () => {
+        if (!btn) return;
         const oldHtml = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-check" style="color:#10b981;"></i> Đã chép';
         setTimeout(() => btn.innerHTML = oldHtml, 2000);
-    });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => {});
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showCopied(); } catch(e) {}
+        document.body.removeChild(ta);
+    }
 }
 
 let currentUpgradeRequestId = null;
@@ -577,24 +591,56 @@ document.addEventListener('click', (e) => {
 
 async function loadNotifications() {
     try {
-        const res = await fetch(API_URL + '/users/notifications?t=' + Date.now(), { headers: Object.assign({}, getHeaders(), { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }) });
-        if (!res.ok) return;
-        const notifs = await res.json();
-        
         const list = document.getElementById('notif-list');
         const badge = document.getElementById('notif-badge');
-        
-        if (!notifs) notifs = [];
+        if (!list || !badge) return;
+
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        const headers = Object.assign({}, getHeaders(), { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' });
+        const isAdminUser = typeof currentUser !== 'undefined' && currentUser &&
+            (currentUser.role === 'Admin' || currentUser.role === 'admin' || currentUser.is_admin);
+
+        // Fetch notifications (and pending upgrade count for Admins) in parallel
+        const requests = [fetch(API_URL + '/users/notifications?t=' + Date.now(), { headers })];
+        if (isAdminUser) {
+            requests.push(fetch(API_URL + '/billing/pending-count?t=' + Date.now(), { headers }));
+        }
+
+        const [notifRes, pendingRes] = await Promise.all(requests);
+        if (!notifRes.ok) return;
+        let notifs = await notifRes.json();
+        if (!Array.isArray(notifs)) notifs = [];
+
+        let pendingUpgradeCount = 0;
+        if (pendingRes && pendingRes.ok) {
+            try {
+                const pendingData = await pendingRes.json();
+                pendingUpgradeCount = parseInt(pendingData.count, 10) || 0;
+            } catch (e) {}
+        }
 
         let hasExpiryWarning = false;
-        if (typeof currentUser !== 'undefined' && currentUser && currentUser.expires_at) {
+        if (typeof currentUser !== 'undefined' && currentUser && currentUser.expires_at && currentUser.role !== 'Admin') {
             const expDate = new Date(currentUser.expires_at);
             if (Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24)) <= 7) hasExpiryWarning = true;
         }
 
         const unreadCount = notifs.filter(n => !n.is_read).length;
-        const totalBadge = unreadCount + (hasExpiryWarning ? 1 : 0);
-        
+        const totalBadge = unreadCount + pendingUpgradeCount + (hasExpiryWarning ? 1 : 0);
+
+        if (pendingUpgradeCount > 0) {
+            notifs.unshift({
+                id: 'pending-upgrade',
+                is_read: false,
+                type: 'warning',
+                message: `Có <b>${pendingUpgradeCount}</b> đơn hàng nâng cấp đang chờ bạn duyệt!`,
+                created_at: new Date().toISOString(),
+                link: '/settings#upgrade'
+            });
+        }
+
         if (totalBadge > 0) {
             badge.textContent = totalBadge;
             badge.style.display = 'block';
@@ -609,7 +655,7 @@ async function loadNotifications() {
 
         let html = '';
 
-        if (typeof currentUser !== 'undefined' && currentUser && currentUser.expires_at) {
+        if (hasExpiryWarning && currentUser && currentUser.expires_at) {
             const expDate = new Date(currentUser.expires_at);
             const now = new Date();
             const daysLeft = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
@@ -646,20 +692,22 @@ async function loadNotifications() {
         }
 
         notifs.forEach(n => {
-            const bg = n.is_read ? 'transparent' : '#f0f9ff';
+            const bg = n.id === 'pending-upgrade' ? '#fffbeb' : (n.is_read ? 'transparent' : '#f0f9ff');
             const icon = n.type === 'success' ? '<i class="fas fa-check-circle" style="color:#22c55e;"></i>' : 
                          n.type === 'error' ? '<i class="fas fa-exclamation-circle" style="color:#ef4444;"></i>' : 
+                         n.type === 'warning' ? '<i class="fas fa-bell" style="color:#f59e0b;"></i>' :
                          '<i class="fas fa-info-circle" style="color:#3b82f6;"></i>';
             
             const escapedMessage = (n.message || '').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, '<br>');
             const formattedDate = new Date(n.created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+            const safeId = typeof n.id === 'number' ? n.id : `'${n.id}'`;
             
             html += `
-                <div onclick="readSingleNotification(${n.id}, '${n.link || ''}', '${escapedMessage}', '${formattedDate}', '${n.type || 'info'}')" style="cursor:pointer; padding:12px 15px; border-bottom:1px solid #f1f5f9; background:${bg}; display:flex; gap:12px; align-items:flex-start; font-size:13px; line-height:1.4; transition: background 0.2s;">
+                <div onclick="readSingleNotification(${safeId}, '${n.link || ''}', '${escapedMessage}', '${formattedDate}', '${n.type || 'info'}')" style="cursor:pointer; padding:12px 15px; border-bottom:1px solid #f1f5f9; background:${bg}; display:flex; gap:12px; align-items:flex-start; font-size:13px; line-height:1.4; transition: background 0.2s;">
                     <div style="margin-top:2px;">${icon}</div>
                     <div>
                         <div style="color:#334155; margin-bottom:4px;">${n.message}</div>
-                        <div style="font-size:11px; color:#94a3b8;">${formattedDate}</div>
+                        <div style="font-size:11px; color:#94a3b8;">${n.id === 'pending-upgrade' ? 'Cần Admin xử lý' : formattedDate}</div>
                     </div>
                 </div>
             `;
@@ -673,12 +721,20 @@ async function loadNotifications() {
 
 window.readSingleNotification = async function(id, link, message, created_at, type) {
     try {
+        if (id === 'pending-upgrade') {
+            const dropdown = document.getElementById('notif-dropdown');
+            if (dropdown) dropdown.style.display = 'none';
+            window.location.href = link || '/settings#upgrade';
+            return;
+        }
+
         await fetch(API_URL + `/users/notifications/${id}/read`, {
             method: 'POST',
             headers: getHeaders()
         });
         
-        document.getElementById('notif-dropdown').classList.remove('show');
+        const dropdown = document.getElementById('notif-dropdown');
+        if (dropdown) dropdown.style.display = 'none';
         loadNotifications();
         
         if (!message) {
@@ -721,10 +777,12 @@ async function markAllNotificationsRead(e) {
     }
 }
 
-// Tự động load thông báo
+// Notifications are triggered immediately after checkAuth() resolves in api.js
+// (fallback only if a page doesn't call checkAuth)
 window.addEventListener('DOMContentLoaded', () => {
-    // Đợi token check
-    setTimeout(loadNotifications, 1000);
+    setTimeout(() => {
+        if (!currentUser && localStorage.getItem('token')) loadNotifications();
+    }, 1500);
 });
 
 // Ensure token is synced to cookies for SSR

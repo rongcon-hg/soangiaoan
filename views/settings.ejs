@@ -1327,6 +1327,7 @@ Bạn có CHẮC CHẮN muốn thực hiện không?`);
                 if (res.ok) {
                     alert('Đã cập nhật trạng thái thành công!');
                     loadUpgradeRequests();
+                    if (typeof loadNotifications === 'function') loadNotifications();
                 } else {
                     alert(data.error || 'Lỗi xử lý');
                 }
@@ -1344,6 +1345,7 @@ Bạn có CHẮC CHẮN muốn thực hiện không?`);
                 });
                 if (res.ok) {
                     loadUpgradeRequests();
+                    if (typeof loadNotifications === 'function') loadNotifications();
                 } else {
                     const data = await res.json();
                     alert(data.error || 'Lỗi xóa yêu cầu');
@@ -1367,6 +1369,8 @@ Bạn có CHẮC CHẮN muốn thực hiện không?`);
                     document.getElementById('req-total-revenue').innerText = '0';
                     document.getElementById('req-total-all').innerText = '0';
                     document.getElementById('req-total-pending').innerText = '0';
+                    const tabBadgeEmpty = document.getElementById('upgrade-tab-badge');
+                    if (tabBadgeEmpty) tabBadgeEmpty.style.display = 'none';
 
                     return;
                 }

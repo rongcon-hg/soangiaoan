@@ -17,20 +17,11 @@ const isAdmin = (req, res, next) => {
 
 router.get('/', authenticateToken, isAdmin, async (req, res) => {
     try {
-        // Đảm bảo cột expires_at luôn tồn tại
-        await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;`).catch(() => {});
-        
-        let result;
-        try {
-            const query = `SELECT u.id, u.username, u.role, u.full_name, u.email, u.is_verified, u.expires_at, u.last_login, d.name AS department_name, u.department_id, u.phone, u.avatar, u.settings 
-                           FROM users u 
-                           LEFT JOIN departments d ON u.department_id = d.id 
-                           ORDER BY u.id ASC`;
-            result = await pool.query(query);
-        } catch (colErr) {
-            const fallbackQuery = `SELECT id, username, role, full_name, email, is_verified FROM users ORDER BY id ASC`;
-            result = await pool.query(fallbackQuery);
-        }
+        const query = `SELECT u.id, u.username, u.role, u.full_name, u.email, u.is_verified, u.expires_at, u.last_login, d.name AS department_name, u.department_id, u.phone, u.avatar, u.settings 
+                       FROM users u 
+                       LEFT JOIN departments d ON u.department_id = d.id 
+                       ORDER BY u.id ASC`;
+        const result = await pool.query(query);
         res.json(result.rows || []);
     } catch (error) {
         console.error('Error fetching users:', error);
@@ -165,34 +156,52 @@ router.post('/import', authenticateToken, isAdmin, upload.single('file'), async 
 
         if (data.length < 2) return res.status(400).json({ message: 'File không có dữ liệu hợp lệ.' });
 
-        const rows = data.slice(1);
+        const rows = data.slice(1).filter(r => r && r[0]);
+        if (rows.length === 0) {
+            return res.json({ message: 'Import thành công 0 tài khoản, bỏ qua 0 (bị trùng Tên đăng nhập).' });
+        }
+
+        // Batch-check existing usernames in one query
+        const incomingUsernames = rows.map(r => r[0].toString().trim());
+        const existingRes = await pool.query('SELECT username FROM users WHERE username = ANY($1::text[])', [incomingUsernames]);
+        const existingSet = new Set(existingRes.rows.map(r => r.username));
+
         let successCount = 0;
         let skipCount = 0;
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            for (const row of rows) {
+                const username = row[0].toString().trim();
+                if (existingSet.has(username)) {
+                    skipCount++;
+                    continue;
+                }
+                existingSet.add(username);
 
-        for (let row of rows) {
-            if (!row[0]) continue; // skip empty rows
-            
-            const username = row[0].toString().trim();
-            const full_name = row[1] ? row[1].toString().trim() : null;
-            const email = row[2] ? row[2].toString().trim() : null;
-            const role = row[3] ? row[3].toString().trim() : 'User';
-            const rawPassword = row[4] ? row[4].toString().trim() : '123456';
-            let dept_id = row[5] ? parseInt(row[5], 10) : null;
-            if (isNaN(dept_id)) dept_id = null;
+                const full_name = row[1] ? row[1].toString().trim() : null;
+                const email = row[2] ? row[2].toString().trim() : null;
+                const role = row[3] ? row[3].toString().trim() : 'User';
+                const rawPassword = row[4] ? row[4].toString().trim() : '123456';
+                let dept_id = row[5] ? parseInt(row[5], 10) : null;
+                if (isNaN(dept_id)) dept_id = null;
 
-            const check = await pool.query('SELECT id FROM users WHERE username = $1', [username]);
-            if (check.rows.length > 0) {
-                skipCount++;
-                continue;
+                const hashedPassword = await bcrypt.hash(rawPassword, 10);
+                const finalExpires = role === 'Admin' ? '2099-12-31 23:59:59' : null;
+
+                await client.query(
+                    `INSERT INTO users (username, password, email, role, full_name, department_id, is_verified, expires_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, true, COALESCE($7, CURRENT_TIMESTAMP + INTERVAL '1 month'))`,
+                    [username, hashedPassword, email, role, full_name, dept_id, finalExpires]
+                );
+                successCount++;
             }
-
-            const hashedPassword = await bcrypt.hash(rawPassword, 10);
-            let finalExpires = role === 'Admin' ? '2099-12-31 23:59:59' : null;
-            
-            const query = `INSERT INTO users (username, password, email, role, full_name, department_id, is_verified, expires_at) 
-                           VALUES ($1, $2, $3, $4, $5, $6, true, COALESCE($7, CURRENT_TIMESTAMP + INTERVAL '1 month'))`;
-            await pool.query(query, [username, hashedPassword, email, role, full_name, dept_id, finalExpires]);
-            successCount++;
+            await client.query('COMMIT');
+        } catch (txErr) {
+            await client.query('ROLLBACK');
+            throw txErr;
+        } finally {
+            client.release();
         }
 
         res.json({ message: `Import thành công ${successCount} tài khoản, bỏ qua ${skipCount} (bị trùng Tên đăng nhập).` });
@@ -266,7 +275,6 @@ router.delete('/:id', authenticateToken, isAdmin, async (req, res) => {
 // Lấy danh sách thông báo của user (Phase 1)
 router.get('/notifications', authenticateToken, async (req, res) => {
     try {
-        const pool = require('../config/database');
         const notifRes = await pool.query(
             'SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20',
             [req.user.id]
@@ -280,7 +288,6 @@ router.get('/notifications', authenticateToken, async (req, res) => {
 // Đánh dấu một thông báo là đã đọc
 router.post('/notifications/:id/read', authenticateToken, async (req, res) => {
     try {
-        const pool = require('../config/database');
         await pool.query('UPDATE notifications SET is_read = true WHERE user_id = $1 AND id = $2', [req.user.id, req.params.id]);
         res.json({ success: true });
     } catch(err) {
@@ -291,8 +298,7 @@ router.post('/notifications/:id/read', authenticateToken, async (req, res) => {
 // Đánh dấu tất cả đã đọc
 router.post('/notifications/read', authenticateToken, async (req, res) => {
     try {
-        const pool = require('../config/database');
-        await pool.query('UPDATE notifications SET is_read = true WHERE user_id = $1', [req.user.id]);
+        await pool.query('UPDATE notifications SET is_read = true WHERE user_id = $1 AND is_read = false', [req.user.id]);
         res.json({ success: true });
     } catch(err) {
         res.status(500).json({ error: err.message });
