@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=20261221">
+    <link rel="stylesheet" href="/css/style.css?v=20261221b">
         <style>
     .audit-table { width: 100%; border-collapse: collapse; min-width: 800px; }
     .audit-table th, .audit-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; text-align: left; }
@@ -48,7 +48,7 @@
     <div id="alert-box"></div>
     <div class="card">
         <div class="card-header" style="flex-wrap: wrap; gap: 16px;">
-            <h3 class="card-title"><i class="fas fa-history" style="color:var(--primary); margin-right:8px;"></i> Lịch sử Hoạt động (Audit Logs)</h3>
+            <h3 class="card-title">Lịch sử hoạt động</h3>
             <div class="audit-toolbar">
                 <input type="text" id="audit-search" class="form-control" placeholder="Tìm kiếm tài khoản, chi tiết..." style="width:220px;" onkeyup="if(event.key === 'Enter') loadAuditLogs(1)">
                 <select id="audit-action-filter" class="form-control" style="width:200px;" onchange="loadAuditLogs(1)">
@@ -62,7 +62,7 @@
                     <option value="REVIEW_LESSON">Phê duyệt (REVIEW)</option>
                 </select>
                 <button class="btn btn-primary" onclick="loadAuditLogs(1)"><i class="fas fa-search"></i> Tìm</button>
-                <button class="btn btn-secondary" onclick="openDeleteAuditModal()" style="color:#ef4444; border-color:#fca5a5;"><i class="fas fa-trash-alt"></i> Xoá bớt</button>
+                <button class="btn btn-danger-ghost btn-sm" onclick="openDeleteAuditModal()"><i class="far fa-trash-alt"></i> Dọn bớt</button>
             </div>
         </div>
         <div class="table-container">
@@ -112,8 +112,8 @@
     </div>
 
 
-    <script src="/js/api.js?v=20261221"></script>
-    <script src="/js/layout.js?v=20261221"></script>
+    <script src="/js/api.js?v=20261221b"></script>
+    <script src="/js/layout.js?v=20261221b"></script>
     <script>
         function escapeHtml(s) { return (s || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
         let currentAuditPage = 1;

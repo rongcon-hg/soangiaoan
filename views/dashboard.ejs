@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=20261221">
+    <link rel="stylesheet" href="/css/style.css?v=20261221b">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         function renderAdminCharts(adminStats) {
@@ -35,6 +35,13 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        onClick: (evt, elements) => {
+                            if (!elements || !elements.length) return;
+                            const idx = elements[0].index;
+                            if (idx === 0) window.location.href = '/library';
+                            else if (idx === 1) window.location.href = '/approvals';
+                            else window.location.href = '/';
+                        },
                         plugins: { legend: { position: 'bottom' } }
                     }
                 });
@@ -127,11 +134,35 @@
             display: flex;
             align-items: flex-start;
             gap: 14px;
-            transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .kpi-card:hover {
-            border-color: var(--primary-border);
+            border-color: var(--primary);
             box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+        .kpi-card:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        .kpi-arrow {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            opacity: 0;
+            transform: translateX(-4px);
+            transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .kpi-card:hover .kpi-arrow {
+            opacity: 1;
+            transform: translateX(0);
+            color: var(--primary);
         }
         .kpi-icon {
             width: 40px;
@@ -163,6 +194,29 @@
             font-size: var(--text-sm);
             color: var(--text-muted);
             margin-top: 2px;
+        }
+        .chart-box {
+            background: var(--surface) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius) !important;
+            box-shadow: var(--shadow-sm) !important;
+        }
+        .chart-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--text) !important;
+        }
+        .chart-link {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--primary);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .chart-link:hover {
+            text-decoration: underline;
         }
 
         /* Charts Grid */
@@ -274,63 +328,67 @@
         </div>
     </div>
 
-    <!-- KPI Summary Cards -->
+    <!-- KPI Summary Cards (clickable links to relevant pages) -->
     <div class="kpi-grid">
-        <div class="kpi-card" title="Tổng số môn học bạn đang phụ trách">
-            <div class="kpi-icon" style="background:#eff6ff; color:#2563eb;">
-                <i class="fas fa-book-open"></i>
-            </div>
+        <a href="/" class="kpi-card" title="Mở danh sách môn học">
+            <div class="kpi-icon"><i class="fas fa-book-open"></i></div>
             <div>
                 <div class="kpi-val" id="stat-projects">0</div>
-                <div class="kpi-label">Tổng số Môn học</div>
-                <div class="kpi-sub">Số môn trong danh mục</div>
+                <div class="kpi-label">Tổng số môn học</div>
+                <div class="kpi-sub">Xem danh mục môn học</div>
             </div>
-        </div>
+            <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+        </a>
 
-        <div class="kpi-card" title="Tổng số giờ giảng dạy của tất cả các môn">
-            <div class="kpi-icon" style="background:#fef3c7; color:#d97706;">
-                <i class="fas fa-clock"></i>
-            </div>
+        <a href="/" class="kpi-card" title="Xem phân bổ giờ giảng dạy theo từng môn">
+            <div class="kpi-icon"><i class="far fa-clock"></i></div>
             <div>
                 <div class="kpi-val" id="stat-hours">0</div>
-                <div class="kpi-label">Tổng giờ Giảng dạy</div>
+                <div class="kpi-label">Tổng giờ giảng dạy</div>
                 <div class="kpi-sub">Số tiết được phân công</div>
             </div>
-        </div>
+            <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+        </a>
 
-        <div class="kpi-card" title="Số lượng môn học đã được chia lịch giảng & lập Sổ đầu bài">
-            <div class="kpi-icon" style="background:#ecfdf5; color:#059669;">
-                <i class="fas fa-calendar-check"></i>
-            </div>
+        <a href="/" class="kpi-card" title="Quản lý các môn đã lập Sổ đầu bài">
+            <div class="kpi-icon"><i class="far fa-calendar-check"></i></div>
             <div>
                 <div class="kpi-val" id="stat-schedules">0</div>
-                <div class="kpi-label">Môn đã chia Lịch giảng</div>
-                <div class="kpi-sub">Sổ đầu bài đã lưu CSDL</div>
+                <div class="kpi-label">Môn đã chia lịch giảng</div>
+                <div class="kpi-sub">Sổ đầu bài đã lưu</div>
             </div>
-        </div>
+            <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+        </a>
 
-        <div class="kpi-card" title="Tổng số buổi giáo án từng môn đã được lưu trữ vào Cơ sở dữ liệu">
-            <div class="kpi-icon" style="background:#f3e8ff; color:#7c3aed;">
-                <i class="fas fa-file-alt"></i>
-            </div>
+        <a href="/library" class="kpi-card" title="Xem các giáo án đã hoàn thành và thư viện">
+            <div class="kpi-icon"><i class="far fa-file-alt"></i></div>
             <div>
                 <div class="kpi-val" id="stat-lessons">0</div>
                 <div class="kpi-label">Giáo án đã lưu (CSDL)</div>
-                <div class="kpi-sub">Số bài giảng đã hoàn thành</div>
+                <div class="kpi-sub">Mở thư viện giáo án</div>
             </div>
-        </div>
+            <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+        </a>
     </div>
 
     <!-- Admin Analytics Section (Phase 2) -->
     <div id="admin-analytics-section" style="display:none; margin-bottom:24px;">
-        <h3 id="admin-dashboard-title" style="margin-bottom:16px; font-size:1.2rem; color:var(--primary);"><i class="fas fa-shield-alt"></i> Bảng điều khiển Quản trị viên</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px; flex-wrap:wrap;">
+            <h3 id="admin-dashboard-title" style="margin:0; font-size:var(--text-lg); font-weight:600; color:var(--text);">Thống kê quản trị</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="/approvals" class="btn btn-secondary btn-sm">Phê duyệt giáo án</a>
+                <a href="/users" class="btn btn-secondary btn-sm">Quản lý người dùng</a>
+                <a href="/settings#upgrade" class="btn btn-secondary btn-sm">Duyệt nâng cấp</a>
+            </div>
+        </div>
         <div class="charts-grid">
             <!-- Chart: Lesson Status -->
             <div class="chart-box">
                 <div class="chart-title">
-                    <i class="fas fa-chart-pie" style="color:#0284c7"></i> Trạng thái Giáo án trên Hệ thống
+                    <span>Trạng thái giáo án trên hệ thống</span>
+                    <a href="/approvals" class="chart-link">Phê duyệt</a>
                 </div>
-                <div class="chart-container">
+                <div class="chart-container" style="cursor:pointer;">
                     <canvas id="statusChart"></canvas>
                 </div>
             </div>
@@ -338,19 +396,20 @@
             <!-- List: Top Contributors -->
             <div class="chart-box">
                 <div class="chart-title">
-                    <i class="fas fa-trophy" style="color:#eab308"></i> Top 5 Giáo viên tích cực nhất (Đã duyệt)
+                    <span>Top 5 giáo viên tích cực nhất</span>
+                    <a href="/users" class="chart-link">Xem tất cả</a>
                 </div>
                 <div class="table-responsive" style="border:none; margin-top:10px; overflow-x: auto;">
                     <table style="width:100%; border-collapse:collapse; min-width: 0;">
                         <thead>
-                            <tr style="background:#f8fafc; text-align:left;">
-                                <th style="padding:10px; border-bottom:1px solid #e2e8f0; font-size:0.85rem;">Giáo viên</th>
-                                <th style="padding:10px; border-bottom:1px solid #e2e8f0; font-size:0.85rem;">Đơn vị</th>
-                                <th style="padding:10px; border-bottom:1px solid #e2e8f0; font-size:0.85rem; text-align:center;">Giáo án (Đạt)</th>
+                            <tr style="background:var(--surface-subtle); text-align:left;">
+                                <th style="padding:10px; border-bottom:1px solid var(--border); font-size:var(--text-sm);">Giáo viên</th>
+                                <th style="padding:10px; border-bottom:1px solid var(--border); font-size:var(--text-sm);">Đơn vị</th>
+                                <th style="padding:10px; border-bottom:1px solid var(--border); font-size:var(--text-sm); text-align:center;">Giáo án (Đạt)</th>
                             </tr>
                         </thead>
                         <tbody id="top-contributors-tbody">
-                            <tr><td colspan="3" style="text-align:center; padding:15px; color:#94a3b8;">Đang tải dữ liệu...</td></tr>
+                            <tr><td colspan="3" style="text-align:center; padding:15px; color:var(--text-muted);">Đang tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -414,15 +473,15 @@
             <h3 class="card-title"><i class="fas fa-bolt" style="color:#eab308; margin-right:6px;"></i> Lối tắt thao tác nhanh</h3>
         </div>
         <div class="quick-actions">
-            <a href="/" class="btn btn-primary"><i class="fas fa-layer-group"></i> Quản lý Giáo án</a>
-            <a href="/profile" class="btn btn-secondary"><i class="fas fa-user-circle"></i> Hồ sơ Cá nhân</a>
-            <a href="/settings" class="btn btn-secondary"><i class="fas fa-brain"></i> Cấu hình AI Gemini</a>
-            <a href="/settings" class="btn btn-secondary"><i class="fas fa-signature"></i> Chữ ký điện tử</a>
+            <a href="/" class="btn btn-primary btn-sm">Quản lý giáo án</a>
+            <a href="/profile" class="btn btn-secondary btn-sm">Hồ sơ cá nhân</a>
+            <a href="/settings#gemini" class="btn btn-secondary btn-sm">Cấu hình AI Gemini</a>
+            <a href="/settings#signature" class="btn btn-secondary btn-sm">Chữ ký điện tử</a>
         </div>
     </div>
 
-    <script src="/js/api.js?v=20261221"></script>
-    <script src="/js/layout.js?v=20261221"></script>
+    <script src="/js/api.js?v=20261221b"></script>
+    <script src="/js/layout.js?v=20261221b"></script>
     <script>
         injectLayout('dashboard', 'Bảng điều khiển');
 
@@ -506,12 +565,14 @@
                 const sigText = document.getElementById("badge-sig-text");
                 if (data.user.hasSignature) {
                     sigText.innerText = "Chữ ký số: Đã tải lên";
-                    sigBadge.style.background = "rgba(16, 185, 129, 0.25)";
-                    sigBadge.style.borderColor = "rgba(16, 185, 129, 0.5)";
+                    sigBadge.className = "hero-badge status-label status-success";
+                    sigBadge.style.background = "";
+                    sigBadge.style.borderColor = "";
                 } else {
                     sigText.innerText = "Chữ ký số: Chưa cài đặt";
-                    sigBadge.style.background = "rgba(245, 158, 11, 0.25)";
-                    sigBadge.style.borderColor = "rgba(245, 158, 11, 0.5)";
+                    sigBadge.className = "hero-badge status-label status-warning";
+                    sigBadge.style.background = "";
+                    sigBadge.style.borderColor = "";
                 }
 
                 const expiryText = document.getElementById("badge-expiry-text");
@@ -522,28 +583,22 @@
                     const diff = Math.ceil((expires - now) / (1000 * 60 * 60 * 24));
                     if (diff > 0) {
                         expiryText.innerText = `Hạn dùng: ${diff} ngày`;
-                        if (diff <= 7) {
-                            expiryBadge.style.background = "rgba(245, 158, 11, 0.25)";
-                            expiryBadge.style.borderColor = "rgba(245, 158, 11, 0.5)";
-                        } else {
-                            expiryBadge.style.background = "rgba(16, 185, 129, 0.25)";
-                            expiryBadge.style.borderColor = "rgba(16, 185, 129, 0.5)";
-                        }
+                        expiryBadge.className = diff <= 7 ? "hero-badge status-label status-warning" : "hero-badge status-label status-success";
                     } else {
                         expiryText.innerText = "Hạn dùng: Đã hết hạn";
-                        expiryBadge.style.background = "rgba(239, 68, 68, 0.25)";
-                        expiryBadge.style.borderColor = "rgba(239, 68, 68, 0.5)";
+                        expiryBadge.className = "hero-badge status-label status-danger";
                     }
                 } else {
                     expiryText.innerText = "Hạn dùng: Vô thời hạn";
-                    expiryBadge.style.background = "rgba(16, 185, 129, 0.25)";
-                    expiryBadge.style.borderColor = "rgba(16, 185, 129, 0.5)";
+                    expiryBadge.className = "hero-badge status-label status-success";
                 }
+                expiryBadge.style.background = "";
+                expiryBadge.style.borderColor = "";
 
                 if (data.adminStats) {
                     const titleEl = document.getElementById('admin-dashboard-title');
                     if (titleEl) {
-                        titleEl.innerHTML = `<i class="fas fa-shield-alt"></i> Bảng điều khiển ${data.user.role === 'Admin' ? 'Quản trị viên (Admin)' : 'Trưởng đơn vị (Manager)'}`;
+                        titleEl.textContent = `Thống kê ${data.user.role === 'Admin' ? 'quản trị viên' : 'trưởng đơn vị'}`;
                     }
                     
                     // Show Phase 2 Admin Analytics Section
@@ -558,26 +613,46 @@
                         const container = document.createElement("div");
                         container.id = "admin-stats-container";
                         container.innerHTML = `
-                            <h3 style="margin-top:5px; margin-bottom:15px; color:var(--primary); font-size: 16px;"><i class="fas fa-crown"></i> Thống kê Hệ thống (Dành cho Admin)</h3>
-                            <div class="kpi-grid" style="margin-bottom: 30px;">
-                                <div class="kpi-card" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border:none; box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.2);">
-                                    <div class="kpi-title" style="color: rgba(255,255,255,0.9);"><i class="fas fa-users"></i> Tổng tài khoản</div>
-                                    <div class="kpi-value">${data.adminStats.totalUsers}</div>
-                                </div>
-                                <div class="kpi-card" style="background: linear-gradient(135deg, #0ea5e9, #2563eb); color: white; border:none; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);">
-                                    <div class="kpi-title" style="color: rgba(255,255,255,0.9);"><i class="fas fa-book"></i> Tổng môn học</div>
-                                    <div class="kpi-value">${data.adminStats.totalProjects}</div>
-                                </div>
-                                <div class="kpi-card" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border:none; box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);">
-                                    <div class="kpi-title" style="color: rgba(255,255,255,0.9);"><i class="fas fa-calendar-check"></i> Tổng sổ đầu bài</div>
-                                    <div class="kpi-value">${data.adminStats.totalSchedules}</div>
-                                </div>
-                                <div class="kpi-card" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border:none; box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.2);">
-                                    <div class="kpi-title" style="color: rgba(255,255,255,0.9);"><i class="fas fa-file-alt"></i> Tổng giáo án</div>
-                                    <div class="kpi-value">${data.adminStats.totalLessons}</div>
-                                </div>
+                            <h3 style="margin-top:4px; margin-bottom:12px; color:var(--text); font-size:var(--text-lg); font-weight:600;">Thống kê hệ thống</h3>
+                            <div class="kpi-grid" style="margin-bottom:26px;">
+                                <a href="/users" class="kpi-card" title="Mở danh sách tài khoản người dùng">
+                                    <div class="kpi-icon"><i class="fas fa-users"></i></div>
+                                    <div>
+                                        <div class="kpi-val">${data.adminStats.totalUsers}</div>
+                                        <div class="kpi-label">Tổng tài khoản</div>
+                                        <div class="kpi-sub">Quản lý người dùng</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+                                </a>
+                                <a href="/" class="kpi-card" title="Mở danh sách môn học">
+                                    <div class="kpi-icon"><i class="fas fa-book"></i></div>
+                                    <div>
+                                        <div class="kpi-val">${data.adminStats.totalProjects}</div>
+                                        <div class="kpi-label">Tổng môn học</div>
+                                        <div class="kpi-sub">Xem danh mục môn học</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+                                </a>
+                                <a href="/" class="kpi-card" title="Xem Sổ đầu bài các môn học">
+                                    <div class="kpi-icon"><i class="far fa-calendar-check"></i></div>
+                                    <div>
+                                        <div class="kpi-val">${data.adminStats.totalSchedules}</div>
+                                        <div class="kpi-label">Tổng sổ đầu bài</div>
+                                        <div class="kpi-sub">Mở quản lý giáo án</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+                                </a>
+                                <a href="/approvals" class="kpi-card" title="Mở danh sách phê duyệt và giáo án">
+                                    <div class="kpi-icon"><i class="far fa-file-alt"></i></div>
+                                    <div>
+                                        <div class="kpi-val">${data.adminStats.totalLessons}</div>
+                                        <div class="kpi-label">Tổng giáo án</div>
+                                        <div class="kpi-sub">Phê duyệt giáo án</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right kpi-arrow" aria-hidden="true"></i>
+                                </a>
                             </div>
-                            <h3 style="margin-bottom:15px; color:var(--text); font-size: 16px;"><i class="fas fa-user-circle"></i> Thống kê Cá nhân</h3>
+                            <h3 style="margin-bottom:12px; color:var(--text); font-size:var(--text-lg); font-weight:600;">Thống kê cá nhân</h3>
                         `;
                         kpiGrid.parentNode.insertBefore(container, kpiGrid);
                     }
@@ -611,7 +686,8 @@
             const hasData = (dist.counts[0] + dist.counts[1]) > 0;
             const dataCounts = hasData ? dist.counts : [1];
             const dataLabels = hasData ? ["Cao đẳng (" + dist.counts[0] + ")", "Trung cấp (" + dist.counts[1] + ")"] : ["Chưa có dữ liệu"];
-            const bgColors = hasData ? ["var(--primary)", "#f59e0b"] : ["#cbd5e1"];
+            const primaryColor = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0B4DA2';
+            const bgColors = hasData ? [primaryColor, "#64748B"] : ["#cbd5e1"];
 
             distChart = new Chart(ctx, {
                 type: "doughnut",
@@ -655,7 +731,7 @@
                     datasets: [{
                         label: "Số giờ giảng",
                         data: hours,
-                        backgroundColor: "#3b82f6",
+                        backgroundColor: getComputedStyle(document.body).getPropertyValue('--primary').trim() || "#0B4DA2",
                         borderRadius: 6,
                         barPercentage: 0.6
                     }]

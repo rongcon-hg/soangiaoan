@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=20261221">
+    <link rel="stylesheet" href="/css/style.css?v=20261221b">
     
 <style>
     /* Responsive Grid for Billing Settings */
@@ -242,7 +242,7 @@ window.customConfirm = async function(msg) {
                             <input type="number" id="cfg-backup-retain" class="form-control" min="1" max="30" value="7">
                         </div>
                     </div>
-                    <button type="button" onclick="saveBackupConfig()" class="btn btn-primary" style="background:#a16207;"><i class="fas fa-save"></i> Lưu cấu hình</button>
+                    <button type="button" onclick="saveBackupConfig()" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Lưu cấu hình</button>
                 </div>
 
                 <div class="card" style="margin-top:20px;">
@@ -277,7 +277,7 @@ window.customConfirm = async function(msg) {
                     <label style="font-weight: 700;">Mã Gemini API Key cá nhân của bạn</label>
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <input type="password" id="cfg-gemini-key" class="form-control" placeholder="Dán mã AIzaSy... vào đây" style="flex:1;">
-                        <button type="button" class="btn btn-secondary" onclick="toggleApiKeyVisibility()" style="padding: 8px 14px; background:#f1f5f9; border:1px solid #cbd5e1; color:var(--text-light);" title="Hiện / Ẩn Key">
+                        <button type="button" class="btn btn-secondary" onclick="toggleApiKeyVisibility()" style="padding: 8px 12px;" title="Hiện / Ẩn Key">
                             <i id="eye-icon" class="fas fa-eye"></i>
                         </button>
                     </div>
@@ -310,7 +310,7 @@ window.customConfirm = async function(msg) {
                             <span id="sig-current-empty" style="color: #94a3b8; font-size: 14px;">Chưa có chữ ký cá nhân nào được tải lên.</span>
                         </div>
                         <div id="sig-filename-display" style="font-size: 12px; color: #64748b; word-break: break-all; margin-bottom: 10px; min-height: 18px;"></div>
-                        <button type="button" id="btn-delete-sig" onclick="deleteSignature()" class="btn btn-secondary" style="font-size: 13px; padding: 6px 12px; display: none; background: #ef4444; color: #fff;">
+                        <button type="button" id="btn-delete-sig" onclick="deleteSignature()" class="btn btn-danger-ghost btn-sm" style="display: none;">
                             <i class="fas fa-trash-alt"></i> Gỡ bỏ chữ ký
                         </button>
                     </div>
@@ -331,7 +331,7 @@ window.customConfirm = async function(msg) {
                         <input type="file" id="sig-file-input" accept="image/png,image/jpeg,image/webp" style="display: none;" onchange="handleSignatureSelect(event)">
                         
                         <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;">
-                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('sig-file-input').click()" style="padding: 8px 14px; font-size: 13px; background: #fff; color: #334155; border: 1px solid #cbd5e1;">
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('sig-file-input').click()">
                                 <i class="fas fa-upload"></i> Chọn file ảnh chữ ký
                             </button>
                             <span id="sig-selected-filename" style="font-size: 13px; color: #64748b;">Chưa chọn file mới</span>
@@ -422,7 +422,7 @@ window.customConfirm = async function(msg) {
                     </p>
                     <div style="background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 10px 14px; font-family: monospace; font-size: 13px; color: #38bdf8; word-break: break-all; display: flex; justify-content: space-between; align-items: center;">
                         <span id="google-callback-url-display">https://soangiaoan.nsg.edu.vn/api/auth/google/callback</span>
-                        <button type="button" class="btn btn-secondary" onclick="copyCallbackUrl()" style="padding: 4px 10px; font-size: 12px; background: #334155; color: #fff; border: none; margin-left: 10px;" title="Sao chép URL">
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="copyCallbackUrl()" style="margin-left: 10px;" title="Sao chép URL">
                             <i class="fas fa-copy"></i>
                         </button>
                     </div>
@@ -520,7 +520,7 @@ window.customConfirm = async function(msg) {
                 </div>
 
                 <div class="action-btn-row" style="margin-top: 30px; text-align: right; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                    <button type="button" id="btn-save-billing" onclick="saveBillingSettings()" class="btn btn-primary" style="padding: 10px 25px; border-radius: 8px; font-weight: 600; background: #6366f1; border-color: #6366f1;">
+                    <button type="button" id="btn-save-billing" onclick="saveBillingSettings()" class="btn btn-primary btn-sm">
                         <span>Lưu Cấu Hình</span>
                     </button>
                 </div>
@@ -576,8 +576,8 @@ window.customConfirm = async function(msg) {
         </div>
     </div>
 
-    <script src="/js/api.js?v=20261221"></script>
-    <script src="/js/layout.js?v=20261221"></script>
+    <script src="/js/api.js?v=20261221b"></script>
+    <script src="/js/layout.js?v=20261221b"></script>
     <script>
         let userSettings = {};
         let currentSignatureData = '';
@@ -1281,10 +1281,10 @@ Bạn có CHẮC CHẮN muốn thực hiện không?`);
 
             tbody.innerHTML = data.map(req => {
                 let statusHtml = '';
-                if (req.status === 'PENDING') statusHtml = '<span style="color:#b45309;font-weight:bold;background:#fef3c7;padding:2px 8px;border-radius:99px;font-size:12px;">Đang chờ</span>';
-                else if (req.status === 'APPROVED') statusHtml = '<span style="color:#15803d;font-weight:bold;background:#dcfce7;padding:2px 8px;border-radius:99px;font-size:12px;">Đã duyệt</span>';
+                if (req.status === 'PENDING') statusHtml = '<span class="status-label status-warning">Đang chờ</span>';
+                else if (req.status === 'APPROVED') statusHtml = '<span class="status-label status-success">Đã duyệt</span>';
                 else {
-                    statusHtml = '<span style="color:#b91c1c;font-weight:bold;background:#fee2e2;padding:2px 8px;border-radius:99px;font-size:12px;">Đã từ chối</span>';
+                    statusHtml = '<span class="status-label status-danger">Đã từ chối</span>';
                     if (req.rejection_reason) {
                         statusHtml += `<div style="font-size:11px;color:#ef4444;margin-top:4px;">Lý do: ${req.rejection_reason}</div>`;
                     }

@@ -118,7 +118,7 @@ html,body,button,input,select,textarea,label,table,th,td,div,span,p,h1,h2,h3,h4,
     }
 </style>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261221">
+<link rel="stylesheet" href="/css/style.css?v=20261221b">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -5981,8 +5981,8 @@ init();
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
          <h3 style="margin:0;"><i class="fas fa-file-alt" style="color:#16469d;"></i> Xem trước Đề thi</h3>
          <div class="toolbar" style="display:flex; gap:10px;">
-           <button class="btn" onclick="exportExamWord()" style="background:#2563eb;"><i class="fas fa-file-word"></i> Xuất Word</button>
-           <button class="btn" onclick="exportExamPdf()" style="background:#dc2626;"><i class="fas fa-file-pdf"></i> Xuất PDF</button>
+           <button class="btn btn-secondary" onclick="exportExamWord()"><i class="far fa-file-word"></i> Xuất Word</button>
+           <button class="btn btn-secondary" onclick="exportExamPdf()"><i class="far fa-file-pdf"></i> Xuất PDF</button>
          </div>
       </div>
       
@@ -6045,8 +6045,8 @@ init();
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
          <h3 style="margin:0;"><i class="fas fa-file-powerpoint" style="color:#16469d;"></i> Nội dung Slide</h3>
          <div class="toolbar" style="display:flex; gap:10px;">
-             <button class="btn" onclick="copySlidePrompt()" id="btnCopyPrompt" style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1;"><i class="fas fa-clone"></i> Sao chép</button>
-             <button class="btn" onclick="exportPPTX()" id="btnExportPPTX" style="background:#2563eb; color:#fff; border:1px solid #1d4ed8; margin-left:5px;"><i class="fas fa-file-powerpoint"></i> Xuất PPTX (Kèm Ảnh)</button>
+             <button class="btn btn-secondary" onclick="copySlidePrompt()" id="btnCopyPrompt"><i class="far fa-copy"></i> Sao chép</button>
+             <button class="btn btn-primary" onclick="exportPPTX()" id="btnExportPPTX" style="margin-left:6px;"><i class="far fa-file-powerpoint"></i> Xuất PPTX</button>
          </div>
       </div>
       <div id="slidePromptPaper" style="min-height:400px; padding:20px; border:1px solid var(--border); border-radius:8px; background:#fafafa; white-space:pre-wrap; font-family:monospace; font-size:14.5px; color:#1e293b; line-height:1.6;">Kết quả thiết kế Slide sẽ hiển thị tại đây sau khi AI xử lý xong...</div>
@@ -6124,8 +6124,8 @@ init();
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
          <h3 style="margin:0;"><i class="fas fa-file-alt" style="color:#16469d;"></i> Xem trước Phiếu hướng dẫn tự học</h3>
          <div class="toolbar" style="display:flex; gap:10px;">
-           <button class="btn" onclick="exportSelfStudyWord()" style="background:#2563eb;"><i class="fas fa-file-word"></i> Xuất Word</button>
-           <button class="btn" onclick="exportSelfStudyPdf()" style="background:#dc2626;"><i class="fas fa-file-pdf"></i> Xuất PDF</button>
+           <button class="btn btn-secondary" onclick="exportSelfStudyWord()"><i class="far fa-file-word"></i> Xuất Word</button>
+           <button class="btn btn-secondary" onclick="exportSelfStudyPdf()"><i class="far fa-file-pdf"></i> Xuất PDF</button>
          </div>
       </div>
       
@@ -6142,8 +6142,8 @@ init();
 
 </div>
 
-<script src="/js/api.js?v=20261221"></script>
-<script src="/js/layout.js?v=20261221"></script>
+<script src="/js/api.js?v=20261221b"></script>
+<script src="/js/layout.js?v=20261221b"></script>
 <script>
     injectLayout('projects', 'Soạn Giáo án');
 

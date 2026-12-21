@@ -19,7 +19,7 @@
     <meta name="twitter:image" content="https://soangiaoan.nsg.edu.vn/images/og-banner.jpg">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=20261221">
+    <link rel="stylesheet" href="/css/style.css?v=20261221b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -151,7 +151,7 @@ window.customConfirm = async function(msg) {
 
     <div class="card" id="main-card">
         <div class="card-header" style="margin-bottom:14px; padding-bottom:12px;">
-            <h3 class="card-title" style="margin:0;"><i class="fas fa-book-open" style="color:var(--primary); margin-right:6px;"></i> Danh sách Môn học / Lịch giảng</h3>
+            <h3 class="card-title" style="margin:0;">Danh sách môn học & lịch giảng</h3>
             <button class="btn btn-primary btn-sm" onclick="openNewProjectForm()" title="Thêm Môn học"><i class="fas fa-plus"></i> <span class="btn-text-full">Thêm Môn học</span><span class="btn-text-mobile">Thêm</span></button>
         </div>
         
@@ -318,8 +318,8 @@ window.customConfirm = async function(msg) {
         </div>
     </div>
 
-    <script src="/js/api.js?v=20261221"></script>
-    <script src="/js/layout.js?v=20261221"></script>
+    <script src="/js/api.js?v=20261221b"></script>
+    <script src="/js/layout.js?v=20261221b"></script>
     <script>
         injectLayout('projects', 'Quản lý Giáo án');
         
@@ -354,7 +354,7 @@ window.customConfirm = async function(msg) {
                         <i class="fas fa-lock" style="font-size:1.2rem; color:#dc2626;"></i>
                         <span>Trang Quản lý Giáo án đang tạm khóa do tài khoản của bạn đã hết hạn sử dụng.</span>
                     </div>
-                    <button type="button" class="btn btn-sm" onclick="openRenewalModal()" style="background:#dc2626; color:#fff; font-weight:700; border:none; padding:6px 14px; border-radius:6px; cursor:pointer;">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="openRenewalModal()">
                         <i class="fas fa-history"></i> Gia hạn ngay
                     </button>
                 `;
@@ -623,10 +623,10 @@ window.customConfirm = async function(msg) {
                         Mã: <b>${escapeHtml(p.course_code || '---')}</b> &bull; Lớp: <b>${escapeHtml(p.class_name || '---')}</b> &bull; Tổng giờ: <b>${p.total_hours || 0}</b>
                     </div>
                     <div style="display:flex; gap:8px; margin-top:14px;">
-                        <button class="btn btn-primary btn-sm" onclick="openApp(${p.id})"><i class="fas fa-file-signature"></i> <span>Soạn Giáo Án</span></button>
-                        <button class="btn btn-secondary btn-sm btn-icon-only" style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;" title="Xuất toàn bộ giáo án (Gộp 1 file PDF)" onclick="window.open('/export?id=${p.id}', '_blank')"><i class="fas fa-file-pdf"></i></button>
-                        <button class="btn btn-secondary btn-sm btn-icon-only" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1;" title="Chỉnh sửa môn học" onclick="openEditModal(${p.id})"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-danger btn-sm btn-icon-only" title="Xóa môn học" onclick="deleteProject(${p.id})"><i class="fas fa-trash"></i></button>
+                        <button class="btn btn-primary btn-xs" onclick="openApp(${p.id})">Soạn giáo án</button>
+                        <button class="btn-icon" title="Xuất PDF" onclick="window.open('/export?id=${p.id}', '_blank')"><i class="far fa-file-pdf"></i></button>
+                        <button class="btn-icon" title="Chỉnh sửa" onclick="openEditModal(${p.id})"><i class="far fa-edit"></i></button>
+                        <button class="btn-icon is-danger" title="Xóa" onclick="deleteProject(${p.id})"><i class="far fa-trash-alt"></i></button>
                     </div>
                 </div>
                 `;

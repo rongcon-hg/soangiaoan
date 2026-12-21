@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=20261221">
+    <link rel="stylesheet" href="/css/style.css?v=20261221b">
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
@@ -123,7 +123,7 @@
         background: var(--surface) !important;
     }
     tr:hover td.sticky-action {
-        background: #f8fafc !important;
+        background: var(--surface-subtle) !important;
     }
 
     .btn-action {
@@ -188,44 +188,14 @@
     }
 
 
-    /* Pagination buttons */
-    .page-btn {
-        min-width: 34px;
-        height: 34px;
-        padding: 0 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: #334155;
-        font-weight: 600;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .page-btn:hover:not(:disabled) {
-        background: var(--surface-subtle);
-        border-color: #cbd5e1;
-        color: var(--primary);
-    }
-    .page-btn.active {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: #fff;
-    }
-    .page-btn:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
+    
 
 </style>
 <script>
 window._originalAlert = window.alert;
 window.alert = function(msg) {
     if(typeof Swal !== 'undefined') {
-        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: 'var(--primary)' });
+        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: '#0B4DA2' });
     } else {
         window._originalAlert(msg);
     }
@@ -236,8 +206,8 @@ window.customConfirm = async function(msg) {
         text: msg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: 'var(--primary)',
-        cancelButtonColor: '#d33',
+        confirmButtonColor: '#0B4DA2',
+        cancelButtonColor: '#B42318',
         confirmButtonText: 'Đồng ý',
         cancelButtonText: 'Hủy'
     });
@@ -250,36 +220,36 @@ window.customConfirm = async function(msg) {
     <div id="alert-box"></div>
     <div class="card">
         <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <h3 class="card-title" style="white-space:nowrap; margin:0; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis;"><i class="fas fa-users-cog" style="color:var(--primary); margin-right:8px;"></i> Quản lý Người dùng</h3>
+            <h3 class="card-title" style="white-space:nowrap; margin:0;">Quản lý người dùng</h3>
             <div class="users-actions" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:flex-end;">
-                <button class="btn btn-secondary" onclick="downloadTemplate()" style="white-space:nowrap; padding:8px 12px; font-size:0.85rem; flex-shrink:0;"><i class="fas fa-file-excel"></i> <span class="hide-text-mobile">Mẫu Import</span></button>
-                <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()" style="white-space:nowrap; padding:8px 12px; font-size:0.85rem; flex-shrink:0;"><i class="fas fa-upload"></i> <span class="hide-text-mobile">Import</span></button>
-                <button class="btn btn-secondary" onclick="exportUsers()" style="white-space:nowrap; padding:8px 12px; font-size:0.85rem; flex-shrink:0;"><i class="fas fa-download"></i> <span class="hide-text-mobile">Export</span></button>
-                <button class="btn btn-secondary" onclick="openNotifyModal()" style="white-space:nowrap; padding:8px 12px; font-size:0.85rem; flex-shrink:0; background:#8b5cf6; color:#fff; border-color:#8b5cf6;"><i class="fas fa-bullhorn"></i> <span class="hide-text-mobile">Gửi thông báo</span></button>
-                <button class="btn btn-primary" onclick="openNewUserForm()" style="white-space:nowrap; padding:8px 12px; font-size:0.85rem; flex-shrink:0;"><i class="fas fa-user-plus"></i> <span>Thêm thành viên</span></button>
+                <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()" title="Tải mẫu Excel"><i class="far fa-file-excel"></i> <span class="hide-text-mobile">Mẫu Excel</span></button>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-file').click()" title="Nhập từ Excel"><i class="fas fa-upload"></i> <span class="hide-text-mobile">Nhập</span></button>
+                <button class="btn btn-secondary btn-sm" onclick="exportUsers()" title="Xuất danh sách Excel"><i class="fas fa-download"></i> <span class="hide-text-mobile">Xuất</span></button>
+                <button class="btn btn-secondary btn-sm" onclick="openNotifyModal()" title="Gửi thông báo toàn hệ thống"><i class="far fa-bell"></i> <span class="hide-text-mobile">Thông báo</span></button>
+                <button class="btn btn-primary btn-sm" onclick="openNewUserForm()"><i class="fas fa-plus"></i> <span>Thêm thành viên</span></button>
             </div>
             <input type="file" id="import-file" accept=".xlsx, .xls" style="display:none;" onchange="importUsers(event)">
         </div>
         
         <!-- Add/Edit User Form -->
         <div id="user-form-modal" style="display:none; background:var(--surface-subtle); padding:20px; border-radius:10px; margin-bottom:24px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-            <h4 id="form-title" style="font-size:1.1rem; color:var(--primary); margin-bottom:16px;"><i class="fas fa-user-edit"></i> Sửa thông tin người dùng</h4>
+            <h4 id="form-title" style="font-size:var(--text-lg); font-weight:600; color:var(--text); margin-bottom:16px;">Sửa thông tin người dùng</h4>
             <input type="hidden" id="form-user-id">
             <div class="grid grid-cols-2">
                 <div class="form-group">
-                    <label><i class="fas fa-user-tag" style="color:var(--text-muted); margin-right:4px;"></i> Tên đăng nhập</label>
+                    <label>Tên đăng nhập</label>
                     <input type="text" id="form-username" class="form-control" placeholder="Tên đăng nhập...">
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-id-card" style="color:var(--text-muted); margin-right:4px;"></i> Họ và tên</label>
+                    <label>Họ và tên</label>
                     <input type="text" id="form-fullname" class="form-control" placeholder="Ví dụ: Nguyễn Văn A">
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-envelope" style="color:var(--text-muted); margin-right:4px;"></i> Email</label>
+                    <label>Email</label>
                     <input type="email" id="form-email" class="form-control" placeholder="name@nsg.edu.vn">
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-shield-alt" style="color:var(--text-muted); margin-right:4px;"></i> Quyền hạn</label>
+                    <label>Quyền hạn</label>
                     <select id="form-role" class="form-control">
                         <option value="User">Giáo viên (User)</option>
                         <option value="Manager">Quản lý (Manager)</option>
@@ -287,17 +257,17 @@ window.customConfirm = async function(msg) {
                     </select>
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-building" style="color:var(--text-muted); margin-right:4px;"></i> Đơn vị công tác</label>
+                    <label>Đơn vị công tác</label>
                     <select id="form-department" class="form-control">
                         <option value="">-- Trống --</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-key" style="color:var(--text-muted); margin-right:4px;"></i> Mật khẩu (Bỏ trống nếu không đổi)</label>
+                    <label>Mật khẩu (Bỏ trống nếu không đổi)</label>
                     <input type="password" id="form-password" class="form-control" placeholder="Nhập mật khẩu mới...">
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-calendar-alt" style="color:var(--text-muted); margin-right:4px;"></i> Hạn sử dụng (Ngày hết hạn)</label>
+                    <label>Hạn sử dụng (Ngày hết hạn)</label>
                     <input type="date" id="form-expires-at" class="form-control">
                 </div>
                 <div class="form-group" style="grid-column: 1 / -1; margin-top: -6px;">
@@ -307,13 +277,13 @@ window.customConfirm = async function(msg) {
                         <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset(3)">+3 Tháng</button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset(6)">+6 Tháng</button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset(12)">+1 Năm</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset('forever')" style="color:#1d4ed8; font-weight:600;"><i class="fas fa-infinity"></i> Vô thời hạn</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset('forever')">Vô thời hạn</button>
                     </div>
                 </div>
             </div>
             <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-                <button class="btn btn-primary" onclick="saveUser()"><i class="fas fa-save"></i> Lưu thông tin</button>
-                <button class="btn btn-secondary" onclick="closeUserForm()"><i class="fas fa-times"></i> Hủy</button>
+                <button class="btn btn-primary btn-sm" onclick="saveUser()">Lưu thông tin</button>
+                <button class="btn btn-secondary btn-sm" onclick="closeUserForm()">Hủy</button>
             </div>
         </div>
 
@@ -336,8 +306,8 @@ window.customConfirm = async function(msg) {
                         <option value="verified">Đã xác thực</option>
                         <option value="unverified">Chờ xác thực</option>
                     </select>
-                    <button class="btn btn-secondary" onclick="resetFilters()" title="Đặt lại bộ lọc" style="padding:10px 14px;">
-                        <i class="fas fa-redo"></i>
+                    <button class="btn btn-icon" onclick="resetFilters()" title="Đặt lại bộ lọc" style="width:40px; height:40px; border:1px solid var(--border);">
+                        <i class="fas fa-undo"></i>
                     </button>
                 </div>
             </div>
@@ -365,7 +335,7 @@ window.customConfirm = async function(msg) {
                     </tr>
                 </thead>
                 <tbody id="users-table-body">
-                    <tr><td colspan="8" style="text-align:center; padding:24px; color:#94a3b8;">Đang tải danh sách người dùng...</td></tr>
+                    <tr><td colspan="10" style="text-align:center; padding:24px; color:#94a3b8;">Đang tải danh sách người dùng...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -382,8 +352,8 @@ window.customConfirm = async function(msg) {
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="/js/api.js?v=20261221"></script>
-    <script src="/js/layout.js?v=20261221"></script>
+    <script src="/js/api.js?v=20261221b"></script>
+    <script src="/js/layout.js?v=20261221b"></script>
     <script>
         injectLayout('users', 'Quản lý Người dùng');
         
@@ -571,7 +541,7 @@ window.customConfirm = async function(msg) {
 
             const tbody = document.getElementById('users-table-body');
             if (!users || !users.length) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:36px 20px; color:#94a3b8;"><i class="fas fa-user-slash" style="font-size:2rem; margin-bottom:8px; display:block; color:#cbd5e1;"></i> Không tìm thấy người dùng nào phù hợp với điều kiện tìm kiếm.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:36px 20px; color:#94a3b8;"><i class="fas fa-user-slash" style="font-size:2rem; margin-bottom:8px; display:block; color:#cbd5e1;"></i> Không tìm thấy người dùng nào phù hợp với điều kiện tìm kiếm.</td></tr>';
                 return;
             }
 
@@ -581,14 +551,14 @@ window.customConfirm = async function(msg) {
                 const emailEsc = escapeHtml(u.email || '');
                 const roleEsc = escapeHtml(u.role || 'User');
                 
-                const editBtn = `<button class="btn btn-secondary btn-action" style="margin-right:4px;" onclick="openEditUserForm(${u.id}, '${usernameEsc}', '${fullNameEsc}', '${emailEsc}', '${roleEsc}', '${u.expires_at || ''}', '${u.department_id || ''}')" title="Sửa thông tin"><i class="fas fa-edit"></i> <span class="btn-action-text">Sửa</span></button>`;
-                const delBtn = `<button class="btn btn-danger btn-action" onclick="deleteUser(${u.id})" title="Xóa người dùng"><i class="fas fa-trash-alt"></i> <span class="btn-action-text">Xóa</span></button>`;
+                const editBtn = `<button class="btn-icon" onclick="openEditUserForm(${u.id}, '${usernameEsc}', '${fullNameEsc}', '${emailEsc}', '${roleEsc}', '${u.expires_at || ''}', '${u.department_id || ''}')" title="Sửa thông tin" aria-label="Sửa"><i class="far fa-edit"></i></button>`;
+                const delBtn = `<button class="btn-icon is-danger" onclick="deleteUser(${u.id})" title="Xóa người dùng" aria-label="Xóa"><i class="far fa-trash-alt"></i></button>`;
                 
                 let expiryBadge = '';
                 if (u.role === 'Admin') {
-                    expiryBadge = '<span style="background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.8rem; padding:3px 8px; border-radius:4px;"><i class="fas fa-infinity"></i> Vô thời hạn</span>';
+                    expiryBadge = '<span class="status-label status-primary">Vô thời hạn</span>';
                 } else if (!u.expires_at) {
-                    expiryBadge = '<span style="background:#f1f5f9; color:var(--text-muted); font-size:0.8rem; padding:3px 8px; border-radius:4px;">Chưa thiết lập</span>';
+                    expiryBadge = '<span class="status-label status-muted">Chưa thiết lập</span>';
                 } else {
                     const expDate = new Date(u.expires_at);
                     const now = new Date();
@@ -597,11 +567,11 @@ window.customConfirm = async function(msg) {
                     const expFormatted = `${String(expDate.getDate()).padStart(2, '0')}/${String(expDate.getMonth() + 1).padStart(2, '0')}/${expDate.getFullYear()}`;
 
                     if (diffDays <= 0) {
-                        expiryBadge = `<span style="background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.8rem; padding:3px 8px; border-radius:4px;" title="Hết hạn ngày ${expFormatted}"><i class="fas fa-times-circle"></i> Đã hết hạn (${expFormatted})</span>`;
+                        expiryBadge = `<span class="status-label status-danger" title="Hết hạn ngày ${expFormatted}">Hết hạn (${expFormatted})</span>`;
                     } else if (diffDays <= 7) {
-                        expiryBadge = `<span style="background:#fef3c7; color:#b45309; font-weight:700; font-size:0.8rem; padding:3px 8px; border-radius:4px;" title="Hết hạn ngày ${expFormatted}"><i class="fas fa-hourglass-half"></i> Còn ${diffDays} ngày (${expFormatted})</span>`;
+                        expiryBadge = `<span class="status-label status-warning" title="Hết hạn ngày ${expFormatted}">Còn ${diffDays} ngày</span>`;
                     } else {
-                        expiryBadge = `<span style="background:#dcfce7; color:#15803d; font-weight:600; font-size:0.8rem; padding:3px 8px; border-radius:4px;" title="Hết hạn ngày ${expFormatted}"><i class="fas fa-check-circle"></i> Còn ${diffDays} ngày (${expFormatted})</span>`;
+                        expiryBadge = `<span class="status-label status-success" title="Hết hạn ngày ${expFormatted}">Còn ${diffDays} ngày (${expFormatted})</span>`;
                     }
                 }
 
@@ -609,11 +579,11 @@ window.customConfirm = async function(msg) {
                 <tr style="border-bottom:1px solid var(--border);">
                     <td style="padding:12px; font-weight:700; color:var(--primary); text-align:center;">${startIndex + idx + 1}</td>
                     <td style="padding:12px;"><b>${usernameEsc}</b></td>
-                    <td style="padding:12px; font-weight:600; color:#1e293b;">${u.full_name || '<span style="color:#94a3b8; font-weight:normal;">-</span>'}</td>
+                    <td style="padding:12px; font-weight:600; color:var(--text);">${u.full_name || '<span style="color:#94a3b8; font-weight:normal;">-</span>'}</td>
                     <td style="padding:12px; color:var(--text-light);">${u.email || '<span style="color:#94a3b8;">-</span>'}</td>
-                    <td style="padding:12px;"><span style="background:${u.role==='Admin'?'var(--primary)':'#475569'}; color:white; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;"><i class="fas ${u.role==='Admin'?'fa-user-shield':'fa-user'}"></i> ${u.role}</span></td>
+                    <td style="padding:12px;"><span class="role-text ${u.role==='Admin'?'is-admin':u.role==='Manager'?'is-manager':''}">${u.role}</span></td>
                     <td style="padding:12px; font-weight:500; color:var(--text);">${escapeHtml(u.department_name || '') || '<span style="color:#94a3b8; font-weight:normal;">-</span>'}</td>
-                    <td style="padding:12px;">${u.is_verified ? '<span style="color:var(--success); font-weight:600; font-size:0.88rem;"><i class="fas fa-check-circle"></i> Đã xác thực</span>' : '<span style="color:var(--text-light); font-size:0.88rem;"><i class="fas fa-clock"></i> Chờ xác thực</span>'}</td>
+                    <td style="padding:12px;">${u.is_verified ? '<span class="status-label status-success">Đã xác thực</span>' : '<span class="status-label status-warning">Chờ xác thực</span>'}</td>
                     <td style="padding:12px;">${expiryBadge}</td>
                     <td style="padding:12px; font-size:0.85rem; color:var(--text-muted); white-space:nowrap;">${u.last_login ? new Date(u.last_login).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa đăng nhập'}</td>
                     <td class="sticky-action" style="padding:12px; text-align:center; white-space:nowrap;">
@@ -705,24 +675,24 @@ window.customConfirm = async function(msg) {
 
         async function openNotifyModal() {
             const { value: formValues } = await Swal.fire({
-                title: '<h3 style="margin:0;font-size:1.2rem;color:#1e293b;"><i class="fas fa-bullhorn" style="color:#8b5cf6;margin-right:8px;"></i>Gửi thông báo toàn hệ thống</h3>',
+                title: '<h3 style="margin:0;font-size:1.2rem;color:var(--text);"><i class="fas fa-bullhorn" style="color:var(--primary);margin-right:8px;"></i>Gửi thông báo toàn hệ thống</h3>',
                 html: `
                     <div style="text-align:left; font-size:14px; margin-top:10px; display:flex; flex-direction:column; gap:12px;">
                         <div>
                             <label style="font-weight:600; color:var(--text-light); display:block; margin-bottom:4px;">Nội dung thông báo: <span style="color:red">*</span></label>
-                            <textarea id="notifyMsg" rows="3" style="width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; outline:none; resize:none;" placeholder="Ví dụ: Hệ thống sẽ bảo trì vào 22h tối nay..." onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#cbd5e1'"></textarea>
+                            <textarea id="notifyMsg" rows="3" style="width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; outline:none; resize:none;" placeholder="Ví dụ: Hệ thống sẽ bảo trì vào 22h tối nay..." onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#cbd5e1'"></textarea>
                         </div>
                         <div>
                             <label style="font-weight:600; color:var(--text-light); display:block; margin-bottom:4px;">Đường dẫn đính kèm (không bắt buộc):</label>
-                            <input type="text" id="notifyLink" placeholder="https://..." style="width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; outline:none;" onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#cbd5e1'">
+                            <input type="text" id="notifyLink" placeholder="https://..." style="width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; outline:none;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#cbd5e1'">
                         </div>
                     </div>
                 `,
                 width: '450px',
                 focusConfirm: false,
                 showCancelButton: true,
-                confirmButtonColor: '#8b5cf6',
-                cancelButtonColor: '#64748b',
+                confirmButtonColor: '#0B4DA2',
+                cancelButtonColor: '#6B7280',
                 confirmButtonText: '<i class="fas fa-paper-plane" style="margin-right:5px;"></i> Gửi đi',
                 cancelButtonText: '<i class="fas fa-times" style="margin-right:5px;"></i> Hủy',
                 preConfirm: () => {
@@ -755,7 +725,7 @@ window.customConfirm = async function(msg) {
 
         function openNewUserForm() { 
             document.getElementById('user-form-modal').style.display = 'block'; 
-            document.getElementById('form-title').innerHTML = '<i class="fas fa-user-plus"></i> Thêm thành viên mới';
+            document.getElementById('form-title').textContent = 'Thêm thành viên mới';
             document.getElementById('form-user-id').value = '';
             document.getElementById('form-username').value = '';
             document.getElementById('form-username').disabled = false;
@@ -770,7 +740,7 @@ window.customConfirm = async function(msg) {
 
         function openEditUserForm(id, username, fullname, email, role, expiresAt, deptId) {
             document.getElementById('user-form-modal').style.display = 'block'; 
-            document.getElementById('form-title').innerHTML = '<i class="fas fa-user-edit"></i> Sửa thông tin: <b>' + username + '</b>';
+            document.getElementById('form-title').innerHTML = 'Sửa thông tin: ' + escapeHtml(username);
             document.getElementById('form-user-id').value = id;
             document.getElementById('form-username').value = username;
             document.getElementById('form-username').disabled = true; // Không cho sửa username
