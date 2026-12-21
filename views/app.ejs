@@ -4317,7 +4317,7 @@ function getAIKey(){
   return key;
 }
 function getAIModel(){
-  return $(&quot;#aiModel&quot;)?.value || (window.parent.GEMINI_MODEL || 'gemini-1.5-flash') || &quot;gemini-3.7-flash&quot;;
+  return $(&quot;#aiModel&quot;)?.value || localStorage.getItem(&quot;giaoan_gemini_model&quot;) || (window.parent &amp;&amp; window.parent.GEMINI_MODEL) || &quot;gemini-3.7-flash&quot;;
 }
 function saveAISettings(){
   const key=$(&quot;#apiKey&quot;).value.trim();
@@ -4410,26 +4410,69 @@ Số tiết: ${$(&quot;#periods&quot;).value}
 Tổng thời gian giáo án: ${total} phút
 `;
 }
+const _geminiCache = { keyTail: &quot;&quot;, models: [], expiresAt: 0, cooldown: {} };
+function _isTextModel(name){
+  return !/(imagen|veo|tts|audio|live|embedding|aqa|robotics|computer-use|learnlm|image-generation|image-preview|exp-1206)/i.test(name);
+}
 async function listGeminiModels(key){
-  const res=await fetch(&quot;https://generativelanguage.googleapis.com/v1beta/models&quot;,{
-    headers:{&quot;x-goog-api-key&quot;:key}
-  });
-  const data=await res.json();
+  const keyTail = String(key||&quot;&quot;).slice(-8);
+  const now = Date.now();
+  if(_geminiCache.keyTail===keyTail &amp;&amp; _geminiCache.models.length &amp;&amp; _geminiCache.expiresAt&gt;now){
+    return _geminiCache.models;
+  }
+  const lsKey = &quot;giaoan_gemini_models_cache_&quot; + keyTail;
+  try{
+    const saved = JSON.parse(localStorage.getItem(lsKey)||&quot;null&quot;);
+    if(saved &amp;&amp; Array.isArray(saved.models) &amp;&amp; saved.models.length &amp;&amp; saved.expiresAt&gt;now){
+      _geminiCache.keyTail=keyTail; _geminiCache.models=saved.models; _geminiCache.expiresAt=saved.expiresAt;
+      return saved.models;
+    }
+  }catch(e){}
+  const ctrl = new AbortController();
+  const tid = setTimeout(()=&gt;ctrl.abort(), 8000);
+  let res, data;
+  try{
+    res=await fetch(&quot;https://generativelanguage.googleapis.com/v1beta/models&quot;,{
+      headers:{&quot;x-goog-api-key&quot;:key},
+      signal:ctrl.signal
+    });
+    data=await res.json();
+  }finally{ clearTimeout(tid); }
   if(!res.ok) throw new Error(data?.error?.message||(&quot;Không lấy được danh sách model: HTTP &quot;+res.status));
-  return (data.models||[])
+  const list=(data.models||[])
     .filter(m=&gt;(m.supportedGenerationMethods||[]).includes(&quot;generateContent&quot;))
-    .map(m=&gt;m.name.replace(/^models\//,&quot;&quot;));
+    .map(m=&gt;m.name.replace(/^models\//,&quot;&quot;))
+    .filter(_isTextModel);
+  const exp = now + 30*60*1000;
+  _geminiCache.keyTail=keyTail; _geminiCache.models=list; _geminiCache.expiresAt=exp;
+  try{ localStorage.setItem(lsKey, JSON.stringify({models:list, expiresAt:exp})); }catch(e){}
+  return list;
 }
 
+// Diverse tier ranking so a demand spike on one flash family immediately falls back to flash-lite / other versions / pro
 function modelPriority(models, preferred){
-  const uniq=[];
-  const add=m=&gt;{if(m &amp;&amp; models.includes(m) &amp;&amp; !uniq.includes(m))uniq.push(m)};
+  const now = Date.now();
+  const ready=[];
+  const cooling=[];
+  const add=m=&gt;{
+    if(!m || !models.includes(m) || ready.includes(m) || cooling.includes(m)) return;
+    if((_geminiCache.cooldown[m]||0) &gt; now) cooling.push(m);
+    else ready.push(m);
+  };
+  const flash = models.filter(m=&gt;/flash/i.test(m) &amp;&amp; !/lite|thinking|preview-04|preview-05|8b/i.test(m)).sort().reverse();
+  const lite = models.filter(m=&gt;/flash-lite/i.test(m)).sort().reverse();
+  const pro = models.filter(m=&gt;/pro/i.test(m) &amp;&amp; !/preview/i.test(m)).sort().reverse();
   add(preferred);
-  models.filter(m=&gt;/flash/i.test(m) &amp;&amp; !/lite/i.test(m)).sort().reverse().forEach(add);
-  models.filter(m=&gt;/flash-lite/i.test(m)).sort().reverse().forEach(add);
-  models.filter(m=&gt;/pro/i.test(m)).sort().reverse().forEach(add);
+  if(flash[0]) add(flash[0]);
+  if(lite[0]) add(lite[0]);
+  if(flash[1]) add(flash[1]);
+  if(lite[1]) add(lite[1]);
+  if(pro[0]) add(pro[0]);
+  flash.forEach(add);
+  lite.forEach(add);
+  pro.forEach(add);
   models.forEach(add);
-  return uniq;
+  return ready.concat(cooling);
 }
 
 function sleep(ms){return new Promise(r=&gt;setTimeout(r,ms))}
@@ -4446,14 +4489,29 @@ function checkInitialDarkMode() {
 }
 document.addEventListener('DOMContentLoaded', checkInitialDarkMode);
 
-async function generateWithGemini(key,model,prompt){
+async function generateWithGemini(key,model,prompt,timeoutMs=22000){
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const res=await fetch(url,{
-    method:&quot;POST&quot;,
-    headers:{&quot;Content-Type&quot;:&quot;application/json&quot;,&quot;x-goog-api-key&quot;:key},
-    body:JSON.stringify({contents:[{role:&quot;user&quot;,parts:[{text:prompt}]}]})
-  });
-  const data=await res.json();
+  const ctrl = new AbortController();
+  const tid = setTimeout(()=&gt;ctrl.abort(), timeoutMs);
+  let res, data;
+  try{
+    res=await fetch(url,{
+      method:&quot;POST&quot;,
+      headers:{&quot;Content-Type&quot;:&quot;application/json&quot;,&quot;x-goog-api-key&quot;:key},
+      body:JSON.stringify({
+        contents:[{role:&quot;user&quot;,parts:[{text:prompt}]}],
+        generationConfig:{temperature:0.6}
+      }),
+      signal:ctrl.signal
+    });
+    data=await res.json().catch(()=&gt;({}));
+  }catch(e){
+    if(e &amp;&amp; e.name===&quot;AbortError&quot;){
+      const te=new Error(`Model ${model} phản hồi quá lâu (&gt;${Math.round(timeoutMs/1000)}s)`);
+      te.status=504; te.model=model; te.isTimeout=true; throw te;
+    }
+    throw e;
+  }finally{ clearTimeout(tid); }
   if(!res.ok){
     const err=new Error(data?.error?.message||(&quot;Gemini API HTTP &quot;+res.status));
     err.status=res.status; err.model=model; throw err;
@@ -4477,41 +4535,55 @@ async function callOpenAI(prompt){
   const candidates=modelPriority(models,getAIModel());
   if(!candidates.length) throw new Error(&quot;API key này không có model hỗ trợ generateContent.&quot;);
 
+  const maxModels = Math.min(candidates.length, 10);
   let lastErr=null;
-  for(let mi=0;mi&lt;candidates.length;mi++){
+  let allTemporary=true;
+  for(let mi=0;mi&lt;maxModels;mi++){
     const model=candidates[mi];
-    for(let attempt=1;attempt&lt;=3;attempt++){
-      try{
-        if($(&quot;#aiStatus&quot;)){
-          $(&quot;#aiStatus&quot;).className=&quot;status warn&quot;;
-          $(&quot;#aiStatus&quot;).textContent=`Đang gọi ${model}${attempt&gt;1?` – thử lại ${attempt}/3`:&quot;&quot;}...`;
-        }
-        const out=await generateWithGemini(key,model,prompt);
-        localStorage.setItem(&quot;giaoan_gemini_model&quot;,model);
-        if($(&quot;#aiModel&quot;)){
-          let opt=[...$(&quot;#aiModel&quot;).options].find(o=&gt;o.value===model);
-          if(!opt){opt=new Option(model,model);$(&quot;#aiModel&quot;).add(opt)}
-          $(&quot;#aiModel&quot;).value=model;
-        }
-        return out;
-      }catch(e){
-        lastErr=e;
-        const msg=(e.message||&quot;&quot;).toLowerCase();
-        const temporary=e.status===429 || e.status===503 ||
-          /high demand|overloaded|temporar|resource_exhausted|unavailable|try again later/.test(msg);
-        if(temporary &amp;&amp; attempt&lt;3){
-          if($(&quot;#aiStatus&quot;)) $(&quot;#aiStatus&quot;).textContent=`${model} đang bận. Tự thử lại sau ${attempt*2} giây...`;
-          await sleep(attempt*2000);
-          continue;
-        }
-        if(temporary){
-          if($(&quot;#aiStatus&quot;)) $(&quot;#aiStatus&quot;).textContent=`${model} vẫn đang bận. Đang tự chuyển model dự phòng...`;
-          break;
-        }
-        if(e.status===404 || /not found|not supported|no longer available/.test(msg)) break;
-        throw e;
+    try{
+      if($(&quot;#aiStatus&quot;)){
+        $(&quot;#aiStatus&quot;).className=&quot;status warn&quot;;
+        $(&quot;#aiStatus&quot;).textContent=mi===0
+          ? `Đang xử lý bằng ${model}...`
+          : `Đang tự chuyển sang model dự phòng: ${model}...`;
       }
+      const out=await generateWithGemini(key,model,prompt,22000);
+      delete _geminiCache.cooldown[model];
+      localStorage.setItem(&quot;giaoan_gemini_model&quot;,model);
+      if($(&quot;#aiModel&quot;)){
+        let opt=[...$(&quot;#aiModel&quot;).options].find(o=&gt;o.value===model);
+        if(!opt){opt=new Option(model,model);$(&quot;#aiModel&quot;).add(opt)}
+        $(&quot;#aiModel&quot;).value=model;
+      }
+      return out;
+    }catch(e){
+      lastErr=e;
+      const msg=(e.message||&quot;&quot;).toLowerCase();
+      if(/api key not valid|api_key_invalid/.test(msg)) throw e;
+      const unavailable=e.status===404 || (e.status===400 &amp;&amp; /model|not found|not supported|no longer available/.test(msg));
+      const temporary=e.isTimeout || e.status===429 || e.status===503 || e.status===504 ||
+        /high demand|overloaded|temporar|resource_exhausted|unavailable|try again later|quota/.test(msg);
+      if(unavailable){
+        _geminiCache.cooldown[model] = Date.now() + 30*60*1000;
+        continue;
+      }
+      if(temporary){
+        _geminiCache.cooldown[model] = Date.now() + 2*60*1000;
+        continue; // Instant failover to next diverse model tier!
+      }
+      allTemporary=false;
+      throw e;
     }
+  }
+  if(allTemporary &amp;&amp; candidates.length){
+    await sleep(1500);
+    for(const retryModel of candidates.slice(0,2)){
+      try{
+        if($(&quot;#aiStatus&quot;)) $(&quot;#aiStatus&quot;).textContent=`Hệ thống Google đang đông, thử lại nhanh bằng ${retryModel}...`;
+        return await generateWithGemini(key,retryModel,prompt,28000);
+      }catch(e2){ lastErr=e2; }
+    }
+    throw new Error(&quot;Các model Gemini hiện đang quá tải tạm thời từ phía Google. Hệ thống đã tự động thử nhiều model dự phòng nhưng chưa phản hồi. Vui lòng bấm thử lại sau vài giây.&quot;);
   }
   throw lastErr||new Error(&quot;Không có model Gemini khả dụng lúc này.&quot;);
 }
@@ -6766,11 +6838,18 @@ function _rankFastModels(models, preferred) {
         if ((_parentGeminiCache.cooldown[m] || 0) > now) cooling.push(m);
         else ready.push(m);
     };
+    const flash = models.filter(m => /flash/i.test(m) && !/lite|thinking|preview-04|preview-05|8b/i.test(m)).sort().reverse();
+    const lite = models.filter(m => /flash-lite/i.test(m)).sort().reverse();
+    const pro = models.filter(m => /pro/i.test(m) && !/preview/i.test(m)).sort().reverse();
     add(preferred);
-    models.filter(m => /flash/i.test(m) && !/lite|thinking|preview-04|preview-05|8b/i.test(m)).sort().reverse().forEach(add);
-    models.filter(m => /flash-lite/i.test(m)).sort().reverse().forEach(add);
-    models.filter(m => /flash/i.test(m)).sort().reverse().forEach(add);
-    models.filter(m => /pro/i.test(m) && !/preview/i.test(m)).sort().reverse().forEach(add);
+    if (flash[0]) add(flash[0]);
+    if (lite[0]) add(lite[0]);
+    if (flash[1]) add(flash[1]);
+    if (lite[1]) add(lite[1]);
+    if (pro[0]) add(pro[0]);
+    flash.forEach(add);
+    lite.forEach(add);
+    pro.forEach(add);
     models.forEach(add);
     return ready.concat(cooling);
 }
@@ -6785,7 +6864,7 @@ async function simpleGeminiCall(prompt, statusElId = "examStatus") {
    const validModels = await _getCachedGeminiModels(key);
    const userModel = localStorage.getItem("giaoan_gemini_model") || window.GEMINI_MODEL || "gemini-3.7-flash";
    const modelsToTry = validModels.length > 0
-       ? _rankFastModels(validModels, userModel).slice(0, 6)
+       ? _rankFastModels(validModels, userModel).slice(0, 10)
        : [userModel, "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
 
    let lastErr = null;
@@ -6847,6 +6926,10 @@ async function simpleGeminiCall(prompt, statusElId = "examStatus") {
            if (e.message && e.message.includes("API key not valid")) break;
            continue;
        }
+   }
+   const lm = String(lastErr?.message || "").toLowerCase();
+   if (/high demand|overloaded|503|429|resource_exhausted|quota|quá lâu/.test(lm)) {
+       throw new Error("Các model Gemini hiện đang quá tải tạm thời từ phía Google. Hệ thống đã tự động chuyển qua nhiều model dự phòng nhưng chưa phản hồi. Vui lòng bấm thử lại sau vài giây.");
    }
    throw lastErr || new Error("Tất cả các mô hình AI đều bị quá tải hoặc lỗi. Vui lòng thử lại sau.");
 }
