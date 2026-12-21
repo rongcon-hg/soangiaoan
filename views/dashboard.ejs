@@ -6,7 +6,10 @@
     <title>Bảng điều khiển (Dashboard) - Hệ thống Giáo án</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=20261221">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         function renderAdminCharts(adminStats) {
@@ -25,7 +28,7 @@
                                 adminStats.statusCounts.REJECTED || 0,
                                 adminStats.statusCounts.DRAFT || 0
                             ],
-                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#94a3b8'],
+                            backgroundColor: ['#0F7A4D', '#D97706', '#B42318', '#94A3B8'],
                             borderWidth: 1
                         }]
                     },
@@ -46,9 +49,9 @@
                     let html = '';
                     adminStats.topContributors.forEach(c => {
                         html += `
-                            <tr style="border-bottom:1px solid #f1f5f9;">
+                            <tr style="border-bottom:1px solid var(--border);">
                                 <td style="padding:10px; font-weight:500;">${escapeHtml(c.full_name || c.username)}</td>
-                                <td style="padding:10px; color:#64748b; font-size:0.9rem;">${escapeHtml(c.department_name || 'Chưa phân khoa')}</td>
+                                <td style="padding:10px; color:var(--text-light); font-size:0.9rem;">${escapeHtml(c.department_name || 'Chưa phân khoa')}</td>
                                 <td style="padding:10px; text-align:center; color:#10b981; font-weight:bold;">${c.approved_count}</td>
                             </tr>
                         `;
@@ -63,44 +66,49 @@
 
     <style>
         .dashboard-hero {
-            background: linear-gradient(135deg, #16469d 0%, #1e40af 100%);
-            color: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 15px rgba(22, 70, 157, 0.15);
+            background: transparent;
+            color: var(--text);
+            border: none;
+            border-bottom: 1px solid var(--border);
+            border-radius: 0;
+            padding: 4px 0 18px;
+            margin-bottom: 22px;
+            box-shadow: none;
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-end;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 14px;
         }
         .dashboard-hero h2 {
-            margin: 0 0 6px;
-            font-size: 1.5rem;
+            margin: 0 0 4px;
+            font-size: var(--text-display);
             font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text);
         }
         .dashboard-hero p {
             margin: 0;
-            opacity: 0.9;
-            font-size: 0.95rem;
+            color: var(--text-light);
+            font-size: var(--text-sm);
         }
         .hero-badges {
             display: flex;
-            gap: 8px;
+            gap: 16px;
             flex-wrap: wrap;
+            align-items: center;
         }
         .hero-badge {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            backdrop-filter: blur(4px);
+            background: transparent;
+            border: none;
+            padding: 4px 0;
+            border-radius: 0;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--text-light);
         }
 
         /* KPI Cards */
@@ -111,45 +119,49 @@
             margin-bottom: 24px;
         }
         .kpi-card {
-            background: #fff;
-            border-radius: 10px;
+            background: var(--surface);
+            border-radius: var(--radius);
             padding: 18px 20px;
             border: 1px solid var(--border);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-sm);
             display: flex;
-            align-items: center;
-            gap: 16px;
-            transition: transform 0.2s, box-shadow 0.2s;
+            align-items: flex-start;
+            gap: 14px;
+            transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            border-color: var(--primary-border);
+            box-shadow: var(--shadow);
         }
         .kpi-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
+            font-size: 1.05rem;
             flex-shrink: 0;
+            background: var(--surface-subtle) !important;
+            color: var(--primary) !important;
         }
         .kpi-val {
-            font-size: 1.6rem;
+            font-size: var(--text-display);
             font-weight: 700;
-            color: #1e293b;
-            line-height: 1.1;
+            letter-spacing: -0.025em;
+            color: var(--text);
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
         }
         .kpi-label {
-            font-size: 0.86rem;
-            color: #1e293b;
-            font-weight: 700;
+            font-size: var(--text-sm);
+            color: var(--text);
+            font-weight: 600;
             margin-top: 4px;
         }
         .kpi-sub {
-            font-size: 0.75rem;
-            color: #64748b;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
             margin-top: 2px;
         }
 
@@ -176,7 +188,7 @@
         .chart-title {
             font-size: 1.05rem;
             font-weight: 700;
-            color: #1e293b;
+            color: var(--text);
             margin-bottom: 16px;
             display: flex;
             align-items: center;
@@ -230,6 +242,14 @@
                 font-size: 1.25rem;
             }
         }
+    
+        .chart-card, .recent-card, .admin-card {
+            background: var(--surface) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius) !important;
+            box-shadow: var(--shadow-sm) !important;
+        }
+    
     </style>
 </head>
 <body>
@@ -401,8 +421,8 @@
         </div>
     </div>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/layout.js"></script>
+    <script src="/js/api.js?v=20261221"></script>
+    <script src="/js/layout.js?v=20261221"></script>
     <script>
         injectLayout('dashboard', 'Bảng điều khiển');
 
@@ -591,7 +611,7 @@
             const hasData = (dist.counts[0] + dist.counts[1]) > 0;
             const dataCounts = hasData ? dist.counts : [1];
             const dataLabels = hasData ? ["Cao đẳng (" + dist.counts[0] + ")", "Trung cấp (" + dist.counts[1] + ")"] : ["Chưa có dữ liệu"];
-            const bgColors = hasData ? ["#16469d", "#f59e0b"] : ["#cbd5e1"];
+            const bgColors = hasData ? ["var(--primary)", "#f59e0b"] : ["#cbd5e1"];
 
             distChart = new Chart(ctx, {
                 type: "doughnut",
@@ -680,7 +700,7 @@
             tbody.innerHTML = projects.map((p, idx) => {
                 const schedBadge = p.hasSchedule 
                     ? '<span style="font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px; background:#dcfce7; color:#15803d;"><i class="fas fa-check-circle"></i> Đã chia lịch</span>'
-                    : '<span style="font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:4px; background:#f1f5f9; color:#64748b;"><i class="fas fa-clock"></i> Chưa lập lịch</span>';
+                    : '<span style="font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:4px; background:#f1f5f9; color:var(--text-light);"><i class="fas fa-clock"></i> Chưa lập lịch</span>';
                 
                 const lessonBadge = p.savedLessonsCount > 0
                     ? '<span style="font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px; background:#f3e8ff; color:#6b21a8;"><i class="fas fa-file-alt"></i> ' + p.savedLessonsCount + ' bài đã lưu</span>'
@@ -688,8 +708,8 @@
 
                 return '<tr style="border-bottom:1px solid var(--border);">' +
                     '<td style="padding:10px 14px; font-weight:700; color:var(--primary); font-size:0.88rem; text-align:center;">' + (idx + 1) + '</td>' +
-                    '<td style="padding:10px 14px; font-weight:600; color:#1e293b; font-size:0.88rem;">' + escapeHtml(p.name) + '</td>' +
-                    '<td style="padding:10px 14px; color:#64748b; font-size:0.85rem;">' + escapeHtml(p.course_code || "---") + (p.class_name ? ' • <b style="color:#334155;">' + escapeHtml(p.class_name) + '</b>' : '') + '</td>' +
+                    '<td style="padding:10px 14px; font-weight:600; color:var(--text); font-size:0.88rem;">' + escapeHtml(p.name) + '</td>' +
+                    '<td style="padding:10px 14px; color:var(--text-light); font-size:0.85rem;">' + escapeHtml(p.course_code || "---") + (p.class_name ? ' • <b style="color:#334155;">' + escapeHtml(p.class_name) + '</b>' : '') + '</td>' +
                     '<td style="padding:10px 14px;">' +
                         '<span style="font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px; background:' + (p.system_type === "Cao đẳng" ? "#e0e7ff; color:#3730a3;" : "#fef3c7; color:#92400e;") + '">' +
                             escapeHtml(p.system_type || "Trung cấp") +

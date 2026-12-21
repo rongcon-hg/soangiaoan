@@ -26,7 +26,7 @@
 window._originalAlert = window.alert;
 window.alert = function(msg) {
     if(typeof Swal !== 'undefined') {
-        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: '#16469d' });
+        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: 'var(--primary)' });
     } else {
         window._originalAlert(msg);
     }
@@ -37,7 +37,7 @@ window.customConfirm = async function(msg) {
         text: msg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#16469d',
+        confirmButtonColor: 'var(--primary)',
         cancelButtonColor: '#d33',
         confirmButtonText: 'Đồng ý',
         cancelButtonText: 'Hủy'
@@ -46,24 +46,26 @@ window.customConfirm = async function(msg) {
 };
 </script>
 <style>
-body{margin:0;background:#eef3f9;font-family:"Be Vietnam Pro", sans-serif;color:#172033}
+body{margin:0;background:var(--bg);font-family:"Be Vietnam Pro",sans-serif;color:var(--text)}
 .shell{/*max-width:1540px;margin:0 auto;padding:16px*/}
-.hero{background:#16469d;color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(22,70,157,.18)}
-.hero h1{margin:0 0 6px;font-size:26px}
-.hero p{margin:0;opacity:.95}
-.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.step-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);padding:8px 12px;border-radius:999px;font-weight:700}
-.section{background:#fff;border-radius:14px;margin-bottom:18px;box-shadow:0 5px 20px rgba(0,0,0,.07);overflow:hidden}
-.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 18px;background:#f8fbff;border-bottom:1px solid #d9e2ef}
-.section-head h2{margin:0;color:#123d82;font-size:20px}
-.section-head p{margin:4px 0 0;color:#64748b;font-size:13px}
+.hero{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px 0;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.hero h1{margin:0 0 12px;font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;color:var(--text)}
+.hero p{margin:0;color:var(--text-light)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;border-top:1px solid var(--border);padding-top:4px;padding-bottom:0;align-items:center}
+.step-pill{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;border-radius:0;font-weight:600;font-size:var(--text-sm);color:var(--text-light);transition:color 180ms cubic-bezier(0.22,1,0.36,1),border-color 180ms cubic-bezier(0.22,1,0.36,1),background-color 180ms cubic-bezier(0.22,1,0.36,1)}
+.step-pill:hover{color:var(--primary);background:var(--surface-subtle)}
+.step-pill.active{color:var(--primary);border-bottom-color:var(--primary)}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:18px;box-shadow:var(--shadow-sm);overflow:hidden}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 20px;background:var(--surface-subtle);border-bottom:1px solid var(--border)}
+.section-head h2{margin:0;color:var(--text);font-size:var(--text-lg);font-weight:600;letter-spacing:-0.015em}
+.section-head p{margin:4px 0 0;color:var(--text-light);font-size:var(--text-sm)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;background:#16469d;color:#fff}
+button{font:inherit;border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;background:var(--primary);color:#fff}
 button.secondary{background:#64748b}
 iframe{width:100%;border:0;display:block;background:#fff}
 #scheduleFrame{height:2200px}
 #plannerFrame{height:2500px}
-.workflow-note{margin:12px 18px 16px;padding:11px 13px;border-radius:9px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:14px}
+.workflow-note{margin:12px 20px 14px;padding:10px 14px;border-radius:var(--radius-sm);background:var(--primary-soft);border-left:3px solid var(--primary);color:var(--text);font-size:var(--text-sm)}
 #transferStatus{display:none;margin:12px 18px;padding:12px;border-radius:9px;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:700}
 @media(max-width:900px){#scheduleFrame{height:2700px}#plannerFrame{height:2900px}}
 
@@ -116,26 +118,26 @@ html,body,button,input,select,textarea,label,table,th,td,div,span,p,h1,h2,h3,h4,
     }
 </style>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=20261221">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 /* CSS cho Bước 3 - Tạo đề thi */
 #step3 .split, #step4 .split, #step5 .split { display:flex; gap:20px; align-items:flex-start; }
-#step3 .panel, #step4 .panel, #step5 .panel { flex:1; background:#fff; border-radius:10px; border:1px solid #d9e2ef; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+#step3 .panel, #step4 .panel, #step5 .panel { flex:1; background:#fff; border-radius:10px; border:1px solid var(--border); padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
 #step3 .panel, #step4 .panel:first-child, #step5 .panel:first-child { flex: 0.8; }
 #step3 .panel, #step4 .panel:last-child, #step5 .panel:last-child { flex: 1.2; }
-#step3 .field-box, #step5 .field-box { border:1px solid #dbe4ef; border-radius:9px; background:#f8fbff; padding:12px 14px; margin-bottom:12px; }
+#step3 .field-box, #step5 .field-box { border:1px solid var(--border); border-radius:9px; background:var(--surface-subtle); padding:12px 14px; margin-bottom:12px; }
 #step3 .field-box label, #step5 .field-box label { display:block; font-size:13px; color:#475569; font-weight:700; margin-bottom:8px; }
 #step3 .field-box input[type="number"], #step3 .field-box input[type="text"], #step5 .field-box input[type="number"], #step5 .field-box input[type="text"], #step5 .field-box select { width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; box-sizing:border-box; outline:none; }
-#step3 .field-box input:focus, #step5 .field-box input:focus, #step5 .field-box select:focus { border-color:#16469d; box-shadow:0 0 0 3px rgba(22,70,157,0.1); }
+#step3 .field-box input:focus, #step5 .field-box input:focus, #step5 .field-box select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(22,70,157,0.1); }
 #step3 .schedule-inline, #step5 .schedule-inline { display:flex; gap:10px; }
 #step3 .schedule-inline .field-box, #step5 .schedule-inline .field-box { flex:1; margin-bottom:0; }
 #step3 .btn, #step5 .btn { font:inherit; border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; color:#fff; display:inline-flex; align-items:center; gap:8px; justify-content:center; transition:background 0.2s; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
-#step3 .btn.primary, #step5 .btn.primary { background:#16469d; }
+#step3 .btn.primary, #step5 .btn.primary { background:var(--primary); }
 #step3 .btn.primary:hover, #step5 .btn.primary:hover { background:#123a80; }
 #step3 .toolbar, #step5 .toolbar { display:flex; gap:10px; }
-#step3 h3, #step5 h3 { margin-top:0; color:#123d82; font-size:16px; margin-bottom:18px; display:flex; align-items:center; gap:8px; text-transform:uppercase; font-weight:700; }
+#step3 h3, #step5 h3 { margin-top:0; color:var(--text); font-size:16px; margin-bottom:18px; display:flex; align-items:center; gap:8px; text-transform:uppercase; font-weight:700; }
 #step3 .status, #step5 .status { padding:12px; border-radius:8px; font-size:14px; font-weight:600; text-align:center; }
 #step3 .status.warn, #step5 .status.warn { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
 #step3 .status.success, #step5 .status.success { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
@@ -155,20 +157,20 @@ html,body,button,input,select,textarea,label,table,th,td,div,span,p,h1,h2,h3,h4,
 <body>
 <div class="shell">
 <div class="hero">
-  <h1>QUẢN LÝ SỔ ĐẦU BÀI & SOẠN GIÁO ÁN</h1>
+  <h1>Quản lý Sổ đầu bài & Soạn giáo án</h1>
   
   <div class="steps" style="align-items:center;">
-<div class="step-pill" onclick="switchTab(1)" style="cursor:pointer;" title="Chuyển sang Bước 1">BƯỚC 1 · Lập Sổ đầu bài</div>
-<div class="step-pill" onclick="switchTab(2)" style="cursor:pointer;" title="Chuyển sang Bước 2">BƯỚC 2 · Soạn giáo án theo từng buổi</div>
-<div class="step-pill" onclick="switchTab(3)" style="cursor:pointer;" title="Chuyển sang Bước 3">BƯỚC 3 · Tạo Đề thi (AI)</div>
-        <div class="step-pill" onclick="switchTab(4)" style="cursor:pointer;" title="Chuyển sang Bước 4">BƯỚC 4 · Tạo Slide (AI)</div>
-<div class="step-pill" onclick="switchTab(5)" style="cursor:pointer;" title="Chuyển sang Bước 5">BƯỚC 5 · Hoạt động tự học (AI)</div><a href="/templates/chuong_trinh_mon_hoc_mau.docx" download="chuong_trinh_mon_hoc_mau.docx" class="download-btn-mobile" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 99px; text-decoration: none; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='var(--bg)'"><i class="fas fa-download" style="color:var(--primary)"></i> Tải file mẫu Chương trình</a></div>
+<div class="step-pill active" onclick="switchTab(1)" style="cursor:pointer;" title="Chuyển sang Bước 1">Bước 1 · Sổ đầu bài</div>
+<div class="step-pill" onclick="switchTab(2)" style="cursor:pointer;" title="Chuyển sang Bước 2">Bước 2 · Soạn giáo án</div>
+<div class="step-pill" onclick="switchTab(3)" style="cursor:pointer;" title="Chuyển sang Bước 3">Bước 3 · Đề thi AI</div>
+        <div class="step-pill" onclick="switchTab(4)" style="cursor:pointer;" title="Chuyển sang Bước 4">Bước 4 · Slide AI</div>
+<div class="step-pill" onclick="switchTab(5)" style="cursor:pointer;" title="Chuyển sang Bước 5">Bước 5 · Tự học AI</div><a href="/templates/chuong_trinh_mon_hoc_mau.docx" download="chuong_trinh_mon_hoc_mau.docx" class="download-btn-mobile" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 99px; text-decoration: none; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='var(--bg)'"><i class="fas fa-download" style="color:var(--primary)"></i> Tải file mẫu Chương trình</a></div>
 </div>
 
 <section class="section" id="step1">
   <div class="section-head">
     <div>
-      <h2>BƯỚC 1. LẬP SỔ ĐẦU BÀI</h2>
+      <h2>Bước 1: Lập Sổ đầu bài</h2>
       <p>Sau khi chia lịch, tại từng dòng Sổ đầu bài bấm “SOẠN GIÁO ÁN BUỔI NÀY”.</p>
     </div>
   </div>
@@ -6140,8 +6142,8 @@ init();
 
 </div>
 
-<script src="/js/api.js"></script>
-<script src="/js/layout.js"></script>
+<script src="/js/api.js?v=20261221"></script>
+<script src="/js/layout.js?v=20261221"></script>
 <script>
     injectLayout('projects', 'Soạn Giáo án');
 
@@ -6163,14 +6165,13 @@ function switchTab(step) {
   const pills = document.querySelectorAll(".step-pill");
   pills.forEach((pill, idx) => {
       if (idx + 1 === step) {
-          pill.style.background = "#fff";
-          pill.style.color = "#16469d";
-          pill.style.borderColor = "#fff";
+          pill.classList.add("active");
       } else {
-          pill.style.background = "rgba(255,255,255,.14)";
-          pill.style.color = "#fff";
-          pill.style.borderColor = "rgba(255,255,255,.32)";
+          pill.classList.remove("active");
       }
+      pill.style.background = "";
+      pill.style.color = "";
+      pill.style.borderColor = "";
   });
 
   if (step === 2 && window._lastSchedulePayload) {

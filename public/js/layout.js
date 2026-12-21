@@ -8,7 +8,7 @@ const sidebarHTML = `
         <div style="margin-bottom:8px;">
             <a href="/profile" style="text-decoration:none; display:inline-block;" title="Xem & Cập nhật Hồ sơ cá nhân">
                 <div class="sidebar-avatar-wrapper" style="position:relative; width:60px; height:60px; margin:0 auto;">
-                    <img id="sidebar-user-avatar" class="sidebar-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e1'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E" alt="Avatar" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2.5px solid var(--primary); box-shadow:0 3px 10px rgba(22,70,157,0.18); background:#f8fafc; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <img id="sidebar-user-avatar" class="sidebar-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e1'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/%3E%3C/svg%3E" alt="Avatar" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2.5px solid var(--primary); box-shadow:0 3px 10px rgba(22,70,157,0.18); background:var(--surface-subtle); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                 </div>
             </a>
             <div id="sidebar-user-fullname" class="sidebar-user-fullname" style="font-size:0.88rem; font-weight:700; color:#1e293b; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:190px; margin-left:auto; margin-right:auto;">...</div>
@@ -77,12 +77,12 @@ function injectLayout(pageId, pageTitle) {
             <div style="display:flex; align-items:center; gap:20px;">
                 <!-- V2: Notification Bell -->
                 <div class="notification-wrapper" style="position:relative; cursor:pointer;" onclick="toggleNotifications()">
-                    <i class="fas fa-bell" style="font-size: 1.2rem; color: #64748b; transition: color 0.2s;"></i>
+                    <i class="fas fa-bell" style="font-size: 1.1rem; color: var(--text-light); transition: color 180ms cubic-bezier(0.22,1,0.36,1);"></i>
                     <span id="notif-badge" style="display:none; position:absolute; top:-6px; right:-6px; background:#ef4444; color:white; font-size:10px; padding:2px 5px; border-radius:10px; font-weight:bold; line-height:1;">0</span>
                     <div id="notif-dropdown" class="notif-dropdown" style="display:none;">
-                        <div style="padding:12px 15px; font-weight:bold; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-size:14px; color:#1e293b;">Thông báo</span>
-                            <span style="font-size:12px; color:#3b82f6; cursor:pointer;" onclick="markAllNotificationsRead(event)">Đánh dấu đã đọc</span>
+                        <div style="padding:12px 15px; font-weight:bold; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:14px; color:var(--text); font-weight:600;">Thông báo</span>
+                            <span style="font-size:13px; color:var(--primary); cursor:pointer; font-weight:500;" onclick="markAllNotificationsRead(event)">Đánh dấu đã đọc</span>
                         </div>
                         <div id="notif-list" style="max-height:300px; overflow-y:auto; padding:0;">
                             <div style="text-align:center; padding:20px 10px; color:#94a3b8; font-size:13px;">Chưa có thông báo nào</div>
@@ -90,8 +90,8 @@ function injectLayout(pageId, pageTitle) {
                     </div>
                 </div>
                 
-                <div style="cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="toggleDarkMode(event)" id="header-darkmode" title="Chế độ Tối / Sáng" onmouseover="this.querySelector('i').style.color='var(--primary)'" onmouseout="this.querySelector('i').style.color=document.body.classList.contains('dark-mode')?'#f59e0b':'#64748b'">
-                    <i class="fas fa-moon" style="font-size: 1.25rem; color: #64748b; transition: color 0.2s;"></i>
+                <div style="cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="toggleDarkMode(event)" id="header-darkmode" title="Chế độ Tối / Sáng" onmouseover="this.querySelector('i').style.color='var(--primary)'" onmouseout="this.querySelector('i').style.color=document.body.classList.contains('dark-mode')?'#f59e0b':'var(--text-light)'">
+                    <i class="fas fa-moon" style="font-size: 1.1rem; color: var(--text-light); transition: color 180ms cubic-bezier(0.22,1,0.36,1);"></i>
                 </div>
 
                 <div class="user-greeting">
@@ -123,8 +123,8 @@ function injectLayout(pageId, pageTitle) {
     document.body.insertAdjacentHTML('beforeend', `
 <!-- Renewal Request Modal -->
 <div id="renewal-modal-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); z-index:99999; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; border-radius:14px; max-width:650px; width:100%; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.1); overflow:hidden; border:1px solid #e2e8f0;">
-        <div style="background:linear-gradient(135deg, #16469d 0%, #1e3a8a 100%); color:#fff; padding:18px 22px; display:flex; justify-content:space-between; align-items:center;">
+    <div style="background:var(--surface); border-radius:14px; max-width:680px; width:100%; box-shadow:var(--shadow-lg); overflow:hidden; border:1px solid var(--border);">
+        <div style="background:var(--primary); color:#fff; padding:18px 22px; display:flex; justify-content:space-between; align-items:center;">
             <h3 style="margin:0; font-size:1.1rem; display:flex; align-items:center; gap:8px; color:#fff;">
                 <i class="fas fa-history"></i> Gia Hạn & Nâng Cấp Thời Gian Sử Dụng
             </h3>
@@ -147,25 +147,25 @@ function injectLayout(pageId, pageTitle) {
 
 <!-- QR Code Modal -->
 <div id="qr-modal-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); z-index:100000; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; border-radius:14px; max-width:850px; width:100%; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2); overflow:hidden;">
+    <div style="background:var(--surface); border-radius:14px; max-width:860px; width:100%; box-shadow:var(--shadow-lg); overflow:hidden; border:1px solid var(--border);">
         
         <div style="padding: 24px 30px; border-bottom: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:flex-start;">
             <div>
                 <div style="display:inline-block; background:#fef3c7; color:#d97706; font-size:12px; font-weight:bold; padding:4px 12px; border-radius:99px; border:1px solid #fde68a; margin-bottom:10px;"><i class="fas fa-crown"></i> Gói Dịch Vụ Thành Viên</div>
-                <h2 style="margin:0; font-size:22px; color:#0f172a; font-weight:800; margin-bottom:5px;">Thông Tin Thanh Toán Chuyển Khoản</h2>
+                <h2 style="margin:0; font-size:22px; color:var(--text); font-weight:800; margin-bottom:5px;">Thông Tin Thanh Toán Chuyển Khoản</h2>
                 <p style="margin:0; font-size:14px; color:#64748b;">Mở ứng dụng Ngân hàng để quét mã QR hoặc chuyển khoản với nội dung chính xác bên dưới.</p>
             </div>
             <button type="button" onclick="document.getElementById('qr-modal-overlay').style.display='none'" style="background:transparent; border:none; color:#94a3b8; font-size:24px; cursor:pointer; line-height:1;">&times;</button>
         </div>
 
-        <div style="padding:15px 30px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; font-size:13px; color:#475569;">
-            <div><i class="far fa-calendar-alt"></i> Tài khoản: <b style="color:#0f172a;" id="qr-modal-email"></b></div>
+        <div style="padding:15px 30px; background:var(--surface-subtle); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; font-size:13px; color:#475569;">
+            <div><i class="far fa-calendar-alt"></i> Tài khoản: <b style="color:var(--text);" id="qr-modal-email"></b></div>
             <div><i class="far fa-clock"></i> Hạn dùng: <b style="color:#10b981;" id="qr-modal-expires"></b></div>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; padding:25px 30px; gap:30px;">
             <div style="flex: 0 0 280px; text-align:center;">
-                <div style="border:1px solid #e2e8f0; border-radius:12px; padding:15px; margin-bottom:15px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="border:1px solid var(--border); border-radius:12px; padding:15px; margin-bottom:15px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);">
                     <img id="qr-image" src="" style="width:100%; display:block; border-radius:8px;">
                 </div>
                 <div style="font-size:12.5px; color:#64748b; display:flex; align-items:flex-start; gap:8px; text-align:left;">
@@ -179,23 +179,23 @@ function injectLayout(pageId, pageTitle) {
                     <div style="font-size:20px; font-weight:800; color:#3b82f6;" id="qr-modal-pkg-price"></div>
                 </div>
 
-                <div style="display:flex; border:1px solid #e2e8f0; border-radius:6px; padding:12px 15px; margin-bottom:12px; align-items:center;">
+                <div style="display:flex; border:1px solid var(--border); border-radius:6px; padding:12px 15px; margin-bottom:12px; align-items:center;">
                     <div style="flex:0 0 120px; color:#64748b; font-size:14px;">Ngân hàng:</div>
-                    <div style="flex:1; font-weight:700; font-size:15px; color:#0f172a; text-align:right;" id="qr-modal-bank"></div>
+                    <div style="flex:1; font-weight:700; font-size:15px; color:var(--text); text-align:right;" id="qr-modal-bank"></div>
                 </div>
 
-                <div style="display:flex; border:1px solid #e2e8f0; border-radius:6px; padding:12px 15px; margin-bottom:12px; align-items:center;">
+                <div style="display:flex; border:1px solid var(--border); border-radius:6px; padding:12px 15px; margin-bottom:12px; align-items:center;">
                     <div style="flex:0 0 120px; color:#64748b; font-size:14px;">Số tài khoản:</div>
-                    <div style="flex:1; font-weight:700; font-size:15px; color:#0f172a; text-align:right;" id="qr-modal-account"></div>
+                    <div style="flex:1; font-weight:700; font-size:15px; color:var(--text); text-align:right;" id="qr-modal-account"></div>
                     <button onclick="copyToClipboard(document.getElementById('qr-modal-account').innerText, this)" style="margin-left:15px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; color:#475569;"><i class="far fa-copy"></i> Sao chép</button>
                 </div>
 
-                <div style="display:flex; border:1px solid #e2e8f0; border-radius:6px; padding:12px 15px; margin-bottom:12px; align-items:center;">
+                <div style="display:flex; border:1px solid var(--border); border-radius:6px; padding:12px 15px; margin-bottom:12px; align-items:center;">
                     <div style="flex:0 0 120px; color:#64748b; font-size:14px;">Chủ tài khoản:</div>
-                    <div style="flex:1; font-weight:700; font-size:15px; color:#0f172a; text-align:right;" id="qr-modal-owner"></div>
+                    <div style="flex:1; font-weight:700; font-size:15px; color:var(--text); text-align:right;" id="qr-modal-owner"></div>
                 </div>
 
-                <div style="display:flex; border:1px solid #e2e8f0; border-radius:6px; padding:12px 15px; margin-bottom:15px; align-items:center;">
+                <div style="display:flex; border:1px solid var(--border); border-radius:6px; padding:12px 15px; margin-bottom:15px; align-items:center;">
                     <div style="flex:0 0 120px; color:#64748b; font-size:14px;">Số tiền:</div>
                     <div style="flex:1; font-weight:700; font-size:15px; color:#10b981; text-align:right;" id="qr-modal-amount"></div>
                     <button onclick="copyToClipboard(document.getElementById('qr-modal-amount').innerText.replace(/[^0-9]/g, ''), this)" style="margin-left:15px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; color:#475569;"><i class="far fa-copy"></i> Sao chép</button>
@@ -213,8 +213,8 @@ function injectLayout(pageId, pageTitle) {
             </div>
         </div>
 
-        <div style="padding:20px 30px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:15px; align-items:center;">
-            <a href="javascript:void(0)" onclick="document.getElementById('qr-modal-overlay').style.display='none'; document.getElementById('renewal-modal-overlay').style.display='flex';" style="color:#0f172a; text-decoration:none; font-weight:600; font-size:14.5px;">Đổi gói khác</a>
+        <div style="padding:20px 30px; background:var(--surface-subtle); border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:15px; align-items:center;">
+            <a href="javascript:void(0)" onclick="document.getElementById('qr-modal-overlay').style.display='none'; document.getElementById('renewal-modal-overlay').style.display='flex';" style="color:var(--text); text-decoration:none; font-weight:600; font-size:14.5px;">Đổi gói khác</a>
             <button class="btn btn-primary" onclick="confirmTransfer()" style="background:#6366f1; border-color:#6366f1; border-radius:8px; padding:10px 20px; font-weight:600; font-size:15px;"><i class="far fa-check-circle"></i> Tôi Đã Chuyển Khoản Xong</button>
         </div>
 
@@ -266,38 +266,10 @@ function updateDarkModeUI(isDark) {
 
 function initDarkMode() {
     const isDark = localStorage.getItem('theme') === 'dark';
-    if(isDark) document.body.classList.add('dark-mode');
-    
-    // Inject global Dark Mode CSS
-    const style = document.createElement('style');
-    style.innerHTML = `
-        body.dark-mode {
-            --bg: #0f172a; --white: #1e293b; --text: #e2e8f0; --text-light: #94a3b8; --border: #334155;
-            background-color: var(--bg); color: var(--text);
-        }
-        body.dark-mode .sidebar { background: var(--white); border-right: 1px solid var(--border); }
-        body.dark-mode .nav-item { color: var(--text); }
-        body.dark-mode .nav-item:hover { background: #334155; }
-        body.dark-mode .nav-item.active { background: #3b82f6; color: #fff; }
-        body.dark-mode .topbar, body.dark-mode .top-header { background: var(--white); border-bottom: 1px solid var(--border); }
-        body.dark-mode .stat-card, body.dark-mode .card, body.dark-mode .panel { background: var(--white); border-color: var(--border); color: var(--text); }
-        body.dark-mode table { background-color: var(--bg) !important; }
-        body.dark-mode table, body.dark-mode th, body.dark-mode td { border-color: var(--border) !important; color: var(--text) !important; }
-        body.dark-mode th { background-color: #0f172a !important; color: #f8fafc !important; }
-        body.dark-mode tr:hover { background-color: #334155 !important; }
-        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #0f172a; color: #e2e8f0; border: 1px solid var(--border); }
-        body.dark-mode .swal2-popup { background: var(--white); color: var(--text); }
-        body.dark-mode .swal2-title, body.dark-mode .swal2-html-container { color: var(--text); }
-        body.dark-mode .modal-content { background: var(--white); color: var(--text); }
-        body.dark-mode .modal-header, body.dark-mode .modal-footer { border-color: var(--border); }
-        body.dark-mode .btn-secondary { background: #334155; color: #e2e8f0; border-color: #475569; }
-        body.dark-mode .notif-dropdown { background: var(--white); border-color: var(--border); color: var(--text); }
-    `;
-    document.head.appendChild(style);
-    
-    // Slight delay to update UI after sidebar is injected
+    if (isDark) document.body.classList.add('dark-mode');
     setTimeout(() => updateDarkModeUI(isDark), 50);
 }
+try { if (document.body && localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode'); } catch(e) {}
 document.addEventListener('DOMContentLoaded', initDarkMode);
 // ----------------------
 
@@ -425,9 +397,9 @@ async function fetchAndRenderPackages() {
         }
         
         container.innerHTML = data.packages.map(pkg => `
-            <div style="border:1px solid #cbd5e1; border-radius:10px; padding:20px; background:#fff; display:flex; flex-direction:column; align-items:center; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
-                <h4 style="margin:0 0 10px; color:#1e293b; font-size:1.1rem; text-align:center;">${pkg.name}</h4>
-                <div style="font-size:1.4rem; font-weight:bold; color:#16469d; margin-bottom:15px;">${Number(pkg.price).toLocaleString('vi-VN')} đ</div>
+            <div style="border:1px solid var(--border); border-radius:10px; padding:20px; background:var(--surface-subtle); display:flex; flex-direction:column; align-items:center;">
+                <h4 style="margin:0 0 10px; color:var(--text); font-size:1rem; font-weight:600; text-align:center;">${pkg.name}</h4>
+                <div style="font-size:1.4rem; font-weight:bold; color:var(--primary); margin-bottom:15px;">${Number(pkg.price).toLocaleString('vi-VN')} đ</div>
                 <div style="font-size:0.85rem; color:#64748b; margin-bottom:20px;">Sử dụng ${pkg.days} ngày</div>
                 <button type="button" class="btn btn-primary" style="width:100%; border-radius:8px; padding:10px;" onclick="selectBillingPackage('${pkg.id}')">
                     <i class="fas fa-shopping-cart"></i> Thanh Toán Ngay
@@ -680,7 +652,7 @@ async function loadNotifications() {
 
             if (expiryMsg) {
                 html += `
-                    <div onclick="Swal.fire({ title: 'Bản quyền hệ thống', html: '${expiryMsg}', icon: '${expiryType}' })" style="cursor:pointer; padding:12px 15px; border-bottom:1px solid #f1f5f9; background:#fffbeb; display:flex; gap:12px; align-items:flex-start; font-size:13px; line-height:1.4;">
+                    <div onclick="Swal.fire({ title: 'Bản quyền hệ thống', html: '${expiryMsg}', icon: '${expiryType}' })" style="cursor:pointer; padding:12px 15px; border-bottom:1px solid var(--border); background:#fffbeb; display:flex; gap:12px; align-items:flex-start; font-size:13px; line-height:1.4;">
                         <div style="margin-top:2px;">${expiryIcon}</div>
                         <div>
                             <div style="color:#b45309; margin-bottom:4px; font-weight:600;">${expiryMsg}</div>
@@ -692,7 +664,7 @@ async function loadNotifications() {
         }
 
         notifs.forEach(n => {
-            const bg = n.id === 'pending-upgrade' ? '#fffbeb' : (n.is_read ? 'transparent' : '#f0f9ff');
+            const bg = n.id === 'pending-upgrade' ? 'var(--warning-soft)' : (n.is_read ? 'transparent' : 'var(--primary-soft)');
             const icon = n.type === 'success' ? '<i class="fas fa-check-circle" style="color:#22c55e;"></i>' : 
                          n.type === 'error' ? '<i class="fas fa-exclamation-circle" style="color:#ef4444;"></i>' : 
                          n.type === 'warning' ? '<i class="fas fa-bell" style="color:#f59e0b;"></i>' :
@@ -703,10 +675,10 @@ async function loadNotifications() {
             const safeId = typeof n.id === 'number' ? n.id : `'${n.id}'`;
             
             html += `
-                <div onclick="readSingleNotification(${safeId}, '${n.link || ''}', '${escapedMessage}', '${formattedDate}', '${n.type || 'info'}')" style="cursor:pointer; padding:12px 15px; border-bottom:1px solid #f1f5f9; background:${bg}; display:flex; gap:12px; align-items:flex-start; font-size:13px; line-height:1.4; transition: background 0.2s;">
+                <div onclick="readSingleNotification(${safeId}, '${n.link || ''}', '${escapedMessage}', '${formattedDate}', '${n.type || 'info'}')" style="cursor:pointer; padding:12px 15px; border-bottom:1px solid var(--border); background:${bg}; display:flex; gap:12px; align-items:flex-start; font-size:13px; line-height:1.4; transition: background 0.2s;">
                     <div style="margin-top:2px;">${icon}</div>
                     <div>
-                        <div style="color:#334155; margin-bottom:4px;">${n.message}</div>
+                        <div style="color:var(--text); margin-bottom:4px;">${n.message}</div>
                         <div style="font-size:11px; color:#94a3b8;">${n.id === 'pending-upgrade' ? 'Cần Admin xử lý' : formattedDate}</div>
                     </div>
                 </div>

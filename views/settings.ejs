@@ -6,7 +6,10 @@
     <title>Cấu hình Hệ thống - Hệ thống Giáo án</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=20261221">
     
 <style>
     /* Responsive Grid for Billing Settings */
@@ -74,7 +77,7 @@
 <style>
         .settings-tabs {
             display: flex;
-            border-bottom: 2px solid var(--border);
+            border-bottom: 1px solid var(--border);
             margin-bottom: 24px;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
@@ -95,19 +98,19 @@
             cursor: pointer;
             font-weight: 600;
             color: var(--text-light);
-            border-bottom: 3px solid transparent;
-            margin-bottom: -2px;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
             flex-shrink: 0;
             white-space: nowrap;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             font-size: 0.92rem;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
         .s-tab:hover {
             color: var(--primary);
-            background: #f8fafc;
+            background: var(--surface-subtle);
             border-radius: 6px 6px 0 0;
         }
         .s-tab.active {
@@ -169,7 +172,7 @@
 window._originalAlert = window.alert;
 window.alert = function(msg) {
     if(typeof Swal !== 'undefined') {
-        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: '#16469d' });
+        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: 'var(--primary)' });
     } else {
         window._originalAlert(msg);
     }
@@ -180,7 +183,7 @@ window.customConfirm = async function(msg) {
         text: msg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#16469d',
+        confirmButtonColor: 'var(--primary)',
         cancelButtonColor: '#d33',
         confirmButtonText: 'Đồng ý',
         cancelButtonText: 'Hủy'
@@ -198,7 +201,7 @@ window.customConfirm = async function(msg) {
             <div class="s-tab active" id="tab-gemini" onclick="switchSettingsTab('gemini', this)"><i class="fas fa-brain"></i> AI (Gemini)</div>
             <div class="s-tab" id="tab-signature" onclick="switchSettingsTab('signature', this)"><i class="fas fa-signature"></i> Chữ ký điện tử</div>
             <% if (isAdmin) { %>
-            <div class="s-tab" id="tab-backup" style="background:#fefce8; color:#a16207;" onclick="switchSettingsTab('backup', this)"><i class="fas fa-database"></i> Sao lưu - Khôi phục</div>
+            <div class="s-tab" id="tab-backup" onclick="switchSettingsTab('backup', this)"><i class="fas fa-database"></i> Sao lưu - Khôi phục</div>
             <div class="s-tab" id="tab-smtp" onclick="switchSettingsTab('smtp', this)"><i class="fas fa-envelope"></i> SMTP Gmail</div>
             <div class="s-tab" id="tab-google" onclick="switchSettingsTab('google', this)"><i class="fab fa-google"></i> Đăng nhập Google</div>
             <div class="s-tab" id="tab-gdrive" onclick="switchSettingsTab('gdrive', this)"><i class="fab fa-google-drive"></i> Google Team Drive</div>
@@ -274,11 +277,11 @@ window.customConfirm = async function(msg) {
                     <label style="font-weight: 700;">Mã Gemini API Key cá nhân của bạn</label>
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <input type="password" id="cfg-gemini-key" class="form-control" placeholder="Dán mã AIzaSy... vào đây" style="flex:1;">
-                        <button type="button" class="btn btn-secondary" onclick="toggleApiKeyVisibility()" style="padding: 8px 14px; background:#f1f5f9; border:1px solid #cbd5e1; color:#475569;" title="Hiện / Ẩn Key">
+                        <button type="button" class="btn btn-secondary" onclick="toggleApiKeyVisibility()" style="padding: 8px 14px; background:#f1f5f9; border:1px solid #cbd5e1; color:var(--text-light);" title="Hiện / Ẩn Key">
                             <i id="eye-icon" class="fas fa-eye"></i>
                         </button>
                     </div>
-                    <small style="color:#64748b; font-size:12px; margin-top:6px; display:block;">
+                    <small style="color:var(--text-muted); font-size:12px; margin-top:6px; display:block;">
                         💡 Bạn có thể lấy mã API Key hoàn toàn miễn phí tại <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:underline;">Google AI Studio <i class="fas fa-external-link-alt" style="font-size:10px;"></i></a>.
                     </small>
                 </div>
@@ -300,7 +303,7 @@ window.customConfirm = async function(msg) {
 
                 <div class="grid grid-cols-2" style="gap: 24px; align-items: start;">
                     <!-- Cột 1: Chữ ký hiện tại -->
-                    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+                    <div style="background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
                         <h4 style="margin: 0 0 14px; font-size: 15px; color: #1e293b; font-weight: 700;">Chữ ký hiện tại của bạn</h4>
                         <div id="sig-current-container" style="min-height: 140px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 12px; margin-bottom: 10px; text-align: center;">
                             <img id="sig-current-img" src="" style="max-height: 110px; max-width: 100%; object-fit: contain; display: none;" alt="Chữ ký cá nhân">
@@ -313,7 +316,7 @@ window.customConfirm = async function(msg) {
                     </div>
 
                     <!-- Cột 2: Cập nhật chữ ký mới -->
-                    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+                    <div style="background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
                         <h4 style="margin: 0 0 14px; font-size: 15px; color: #1e293b; font-weight: 700;">Cập nhật chữ ký mới</h4>
                         
                         <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px; color: #1e40af; line-height: 1.6;">
@@ -476,17 +479,17 @@ window.customConfirm = async function(msg) {
                 
                 <div class="billing-grid-3">
                     <div>
-                        <label style="display:block; margin-bottom:8px; font-weight:600; font-size:13px; color:#334155;">Mã Ngân Hàng (Bank BIN / ID) *</label>
-                        <input type="text" id="cfg-bank-name" class="form-control" placeholder="VCB" style="background:#f8fafc;">
+                        <label style="display:block; margin-bottom:8px; font-weight:600; font-size:13px; color:var(--text);">Mã Ngân Hàng (Bank BIN / ID) *</label>
+                        <input type="text" id="cfg-bank-name" class="form-control" placeholder="VCB" style="background:var(--surface-subtle);">
                         <div style="font-size:11px; color:#94a3b8; margin-top:5px;">Tên viết tắt ngân hàng theo chuẩn VietQR (MB, VCB, ACB...)</div>
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:8px; font-weight:600; font-size:13px; color:#334155;">Số Tài Khoản Ngân Hàng *</label>
-                        <input type="text" id="cfg-bank-account" class="form-control" placeholder="9917919522" style="background:#f8fafc;">
+                        <label style="display:block; margin-bottom:8px; font-weight:600; font-size:13px; color:var(--text);">Số Tài Khoản Ngân Hàng *</label>
+                        <input type="text" id="cfg-bank-account" class="form-control" placeholder="9917919522" style="background:var(--surface-subtle);">
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:8px; font-weight:600; font-size:13px; color:#334155;">Tên Chủ Tài Khoản (Không dấu) *</label>
-                        <input type="text" id="cfg-bank-owner" class="form-control" placeholder="NGUYEN VAN LUYEN" style="background:#f8fafc;">
+                        <label style="display:block; margin-bottom:8px; font-weight:600; font-size:13px; color:var(--text);">Tên Chủ Tài Khoản (Không dấu) *</label>
+                        <input type="text" id="cfg-bank-owner" class="form-control" placeholder="NGUYEN VAN LUYEN" style="background:var(--surface-subtle);">
                     </div>
                 </div>
 
@@ -495,24 +498,24 @@ window.customConfirm = async function(msg) {
                     <div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 15px; position: relative;">
                         <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Gói 90 Ngày (3 Tháng)</div>
                         <div style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Thử nghiệm ngắn hạn</div>
-                        <input type="number" id="cfg-price-90d" class="form-control" style="font-weight: bold; background: #f8fafc; font-size: 15px;" value="49000">
+                        <input type="number" id="cfg-price-90d" class="form-control" style="font-weight: bold; background: var(--surface-subtle); font-size: 15px;" value="49000">
                     </div>
                     <div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 15px; position: relative;">
                         <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Gói 180 Ngày (6 Tháng)</div>
                         <div style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Gói 1 học kỳ</div>
-                        <input type="number" id="cfg-price-180d" class="form-control" style="font-weight: bold; background: #f8fafc; font-size: 15px;" value="99000">
+                        <input type="number" id="cfg-price-180d" class="form-control" style="font-weight: bold; background: var(--surface-subtle); font-size: 15px;" value="99000">
                     </div>
                     <div style="border: 1px solid #6366f1; border-radius: 6px; padding: 15px; position: relative; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.1);">
                         <div style="position: absolute; top: 10px; right: 10px; background: #e0e7ff; color: #4f46e5; font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: bold;">Phổ biến</div>
                         <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Gói 365 Ngày (1 Năm)</div>
                         <div style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Gói trọn vẹn 1 năm học</div>
-                        <input type="number" id="cfg-price-365d" class="form-control" style="font-weight: bold; background: #f8fafc; font-size: 15px;" value="199000">
+                        <input type="number" id="cfg-price-365d" class="form-control" style="font-weight: bold; background: var(--surface-subtle); font-size: 15px;" value="199000">
                     </div>
                     <div style="border: 1px solid #10b981; border-radius: 6px; padding: 15px; position: relative; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1);">
                         <div style="position: absolute; top: 10px; right: 10px; background: #d1fae5; color: #059669; font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: bold;">VIP</div>
                         <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Gói Vĩnh Viễn (Lifetime)</div>
                         <div style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Trọn đời, cập nhật miễn phí</div>
-                        <input type="number" id="cfg-price-lifetime" class="form-control" style="font-weight: bold; background: #f8fafc; font-size: 15px;" value="699000">
+                        <input type="number" id="cfg-price-lifetime" class="form-control" style="font-weight: bold; background: var(--surface-subtle); font-size: 15px;" value="699000">
                     </div>
                 </div>
 
@@ -573,8 +576,8 @@ window.customConfirm = async function(msg) {
         </div>
     </div>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/layout.js"></script>
+    <script src="/js/api.js?v=20261221"></script>
+    <script src="/js/layout.js?v=20261221"></script>
     <script>
         let userSettings = {};
         let currentSignatureData = '';
@@ -1292,12 +1295,12 @@ Bạn có CHẮC CHẮN muốn thực hiện không?`);
                     actions += `<button class="btn btn-primary" style="padding:4px 8px; font-size:12px; margin-right:4px;" onclick="handleUpgradeRequest(${req.id}, 'APPROVED')"><i class="fas fa-check"></i> Duyệt</button>`;
                     actions += `<button class="btn btn-secondary" style="padding:4px 8px; font-size:12px; background:#ef4444; border-color:#ef4444; margin-right:4px;" onclick="handleUpgradeRequest(${req.id}, 'REJECTED')"><i class="fas fa-times"></i> Từ chối</button>`;
                 }
-                actions += `<button class="btn btn-secondary" style="padding:4px 8px; font-size:12px; background:#64748b; border-color:#64748b;" onclick="deleteUpgradeRequest(${req.id})"><i class="fas fa-trash"></i> Xóa</button>`;
+                actions += `<button class="btn btn-secondary" style="padding:4px 8px; font-size:12px; background:#64748b; border-color:var(--text-muted);" onclick="deleteUpgradeRequest(${req.id})"><i class="fas fa-trash"></i> Xóa</button>`;
 
                 return `
                     <tr>
-                        <td>${req.email || 'N/A'}<br><small style="color:#64748b;">${req.full_name || ''}</small></td>
-                        <td style="font-family:monospace; font-weight:600; color:#475569; background:#f8fafc; padding:4px 8px; border-radius:4px;">${req.transfer_code || '---'}</td>
+                        <td>${req.email || 'N/A'}<br><small style="color:var(--text-muted);">${req.full_name || ''}</small></td>
+                        <td style="font-family:monospace; font-weight:600; color:var(--text-light); background:var(--surface-subtle); padding:4px 8px; border-radius:4px;">${req.transfer_code || '---'}</td>
                         <td style="font-weight:600; color:#3b82f6;">${req.package_name || ''}</td>
                         <td style="font-weight:bold;">${Number(req.amount).toLocaleString('vi-VN')} đ</td>
                         <td>${new Date(req.created_at).toLocaleString('vi-VN')}</td>

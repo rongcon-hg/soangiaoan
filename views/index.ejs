@@ -19,7 +19,9 @@
     <meta name="twitter:image" content="https://soangiaoan.nsg.edu.vn/images/og-banner.jpg">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=20261221">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -28,7 +30,7 @@
 window._originalAlert = window.alert;
 window.alert = function(msg) {
     if(typeof Swal !== 'undefined') {
-        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: '#16469d' });
+        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: 'var(--primary)' });
     } else {
         window._originalAlert(msg);
     }
@@ -39,7 +41,7 @@ window.customConfirm = async function(msg) {
         text: msg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#16469d',
+        confirmButtonColor: 'var(--primary)',
         cancelButtonColor: '#d33',
         confirmButtonText: 'Đồng ý',
         cancelButtonText: 'Hủy'
@@ -54,13 +56,13 @@ window.customConfirm = async function(msg) {
         .page-btn {
             padding: 4px 10px;
             border: 1px solid var(--border);
-            background: #fff;
+            background: var(--surface);
             color: var(--text);
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
             font-size: 0.82rem;
-            transition: all 0.2s;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -68,7 +70,7 @@ window.customConfirm = async function(msg) {
             height: 32px;
         }
         .page-btn:hover:not(:disabled) {
-            background: #f1f5f9;
+            background: var(--surface-subtle);
             border-color: var(--primary);
             color: var(--primary);
         }
@@ -93,7 +95,7 @@ window.customConfirm = async function(msg) {
             transition: background 0.15s;
         }
         .class-option-item:hover {
-            background: #f1f5f9;
+            background: var(--surface-subtle);
             color: var(--primary);
         }
         .class-option-item.selected {
@@ -120,7 +122,7 @@ window.customConfirm = async function(msg) {
             font-size: 0.83rem;
             border-radius: 6px;
             border: 1px solid var(--border);
-            background: #fff;
+            background: var(--surface);
             color: var(--text);
             outline: none;
             transition: border-color 0.2s;
@@ -153,7 +155,7 @@ window.customConfirm = async function(msg) {
             <button class="btn btn-primary btn-sm" onclick="openNewProjectForm()" title="Thêm Môn học"><i class="fas fa-plus"></i> <span class="btn-text-full">Thêm Môn học</span><span class="btn-text-mobile">Thêm</span></button>
         </div>
         
-        <div id="new-project-form" style="display:none; background:#f8fafc; padding:14px; border-radius:8px; margin-bottom:16px; border:1px solid var(--border)">
+        <div id="new-project-form" style="display:none; background:var(--surface-subtle); padding:14px; border-radius:8px; margin-bottom:16px; border:1px solid var(--border)">
             <h4 style="font-size:0.95rem; margin-bottom:10px;"><i class="fas fa-folder-plus"></i> Thêm Môn học mới</h4>
             <div class="grid grid-cols-2">
                 <div class="form-group" style="margin-bottom:10px;">
@@ -166,7 +168,7 @@ window.customConfirm = async function(msg) {
                 </div>
                 <div class="form-group" style="margin-bottom:10px;">
                     <label style="font-size:0.82rem;">Hệ đào tạo</label>
-                    <select id="project-system" class="form-control filter-control" style="background:#fff;">
+                    <select id="project-system" class="form-control filter-control" style="background:var(--surface);">
                         <option value="Trung cấp" selected>Trung cấp</option>
                         <option value="Cao đẳng">Cao đẳng</option>
                     </select>
@@ -188,10 +190,10 @@ window.customConfirm = async function(msg) {
 
         <!-- Modal Chỉnh sửa Môn học -->
         <div id="edit-project-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; padding:15px;">
-            <div style="background:#fff; border-radius:12px; max-width:550px; width:100%; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+            <div style="background:var(--surface); border-radius:12px; max-width:550px; width:100%; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
                     <h3 style="margin:0; font-size:1.05rem; color:var(--primary);"><i class="fas fa-edit"></i> Chỉnh sửa thông tin Môn học</h3>
-                    <button type="button" onclick="closeEditModal()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#64748b;">&times;</button>
+                    <button type="button" onclick="closeEditModal()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-light);">&times;</button>
                 </div>
                 <input type="hidden" id="edit-project-id">
                 <div class="form-group" style="margin-bottom:10px;">
@@ -211,7 +213,7 @@ window.customConfirm = async function(msg) {
                 <div class="grid grid-cols-2">
                     <div class="form-group" style="margin-bottom:10px;">
                         <label style="font-size:0.82rem;">Hệ đào tạo</label>
-                        <select id="edit-project-system" class="form-control filter-control" style="background:#fff;">
+                        <select id="edit-project-system" class="form-control filter-control" style="background:var(--surface);">
                             <option value="Trung cấp">Trung cấp</option>
                             <option value="Cao đẳng">Cao đẳng</option>
                         </select>
@@ -229,7 +231,7 @@ window.customConfirm = async function(msg) {
         </div>
 
         <!-- Toolbar: Tìm kiếm thông minh & Bộ lọc Tối ưu -->
-        <div class="filter-toolbar" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:16px; display:flex; flex-direction:column; gap:8px;">
+        <div class="filter-toolbar" style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:16px; display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <!-- Ô tìm kiếm thông minh -->
                 <div style="flex:1 1 200px; min-width:160px; position:relative;">
@@ -259,7 +261,7 @@ window.customConfirm = async function(msg) {
                         </div>
 
                         <!-- Dropdown Panel -->
-                        <div id="class-dropdown-menu" style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; min-width:190px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,0.12); z-index:1000; padding:6px;">
+                        <div id="class-dropdown-menu" style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; min-width:190px; background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,0.12); z-index:1000; padding:6px;">
                             <!-- Input tìm kiếm lớp -->
                             <div style="position:relative; margin-bottom:4px;">
                                 <i class="fas fa-search" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); font-size:0.75rem; color:#94a3b8;"></i>
@@ -289,14 +291,14 @@ window.customConfirm = async function(msg) {
                     </div>
 
                     <!-- Nút đặt lại gọn gàng (Icon only / Text compact) -->
-                    <button type="button" class="btn btn-secondary filter-control" onclick="resetFilters()" style="padding:0 10px; min-width:36px; display:inline-flex; align-items:center; justify-content:center; color:#64748b;" title="Đặt lại bộ lọc">
+                    <button type="button" class="btn btn-secondary filter-control" onclick="resetFilters()" style="padding:0 10px; min-width:36px; display:inline-flex; align-items:center; justify-content:center; color:var(--text-light);" title="Đặt lại bộ lọc">
                         <i class="fas fa-undo"></i><span class="btn-text-full" style="margin-left:4px; font-size:0.8rem;">Đặt lại</span>
                     </button>
                 </div>
             </div>
 
             <!-- Dòng đếm kết quả nhỏ gọn -->
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#64748b; padding-top:2px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--text-light); padding-top:2px;">
                 <span id="filter-result-count">Đang tải danh sách môn học...</span>
             </div>
         </div>
@@ -307,7 +309,7 @@ window.customConfirm = async function(msg) {
 
         <!-- Thanh Phân Trang (Tự động hiển thị khi > 12 môn) -->
         <div id="pagination-container" style="display:none; margin-top:18px; padding-top:14px; border-top:1px solid var(--border); justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div id="pagination-info" style="font-size:0.83rem; color:#64748b;">
+            <div id="pagination-info" style="font-size:0.83rem; color:var(--text-light);">
                 Hiển thị <b>1</b> - <b>12</b> trong tổng số <b>0</b> môn học
             </div>
             <div id="pagination-controls" style="display:flex; gap:4px; align-items:center;">
@@ -316,8 +318,8 @@ window.customConfirm = async function(msg) {
         </div>
     </div>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/layout.js"></script>
+    <script src="/js/api.js?v=20261221"></script>
+    <script src="/js/layout.js?v=20261221"></script>
     <script>
         injectLayout('projects', 'Quản lý Giáo án');
         
@@ -590,7 +592,7 @@ window.customConfirm = async function(msg) {
                     grid.innerHTML = '<div style="grid-column: span 2; text-align:center; padding: 40px; color: var(--text-light)">Chưa có môn học nào. Nhấn "Thêm Môn học" để bắt đầu.</div>';
                 } else {
                     grid.innerHTML = `
-                        <div style="grid-column: span 2; text-align:center; padding: 40px; color: var(--text-light); background:#f8fafc; border-radius:8px; border:1px dashed var(--border);">
+                        <div style="grid-column: span 2; text-align:center; padding: 40px; color: var(--text-light); background:var(--surface-subtle); border-radius:8px; border:1px dashed var(--border);">
                             <i class="fas fa-search" style="font-size:2rem; color:#cbd5e1; margin-bottom:10px; display:block;"></i>
                             Không tìm thấy môn học nào phù hợp với bộ lọc.<br>
                             <button class="btn btn-secondary" onclick="resetFilters()" style="margin-top:12px; font-size:0.85rem;"><i class="fas fa-undo"></i> Xóa bộ lọc</button>
@@ -612,7 +614,7 @@ window.customConfirm = async function(msg) {
                 <div class="project-card">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; gap:8px;">
                         <div style="display:flex; align-items:flex-start; gap:8px; flex:1; min-width:0;">
-                            <span style="display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 4px; border-radius:5px; background:#16469d; color:#fff; font-weight:700; font-size:0.75rem; flex-shrink:0; margin-top:1px;" title="Số thứ tự: ${itemIndex}">${itemIndex}</span>
+                            <span style="display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 4px; border-radius:5px; background:var(--primary); color:#fff; font-weight:700; font-size:0.75rem; flex-shrink:0; margin-top:1px;" title="Số thứ tự: ${itemIndex}">${itemIndex}</span>
                             <div class="project-title" style="margin-bottom:0; word-break:break-word;">${escapeHtml(p.name)}</div>
                         </div>
                         <span style="font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:6px; background:${p.system_type === 'Cao đẳng' ? '#e0e7ff; color:#3730a3;' : '#fef3c7; color:#92400e;'} flex-shrink:0;">${escapeHtml(p.system_type || 'Trung cấp')}</span>

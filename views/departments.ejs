@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý Đơn vị - Hệ thống Giáo án điện tử</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=20261221">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         .layout-grid {
@@ -57,15 +60,15 @@
                         </tr>
                     </thead>
                     <tbody id="dept-list">
-                        <tr><td colspan="4" style="text-align:center; padding: 20px; color:#64748b;">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="4" style="text-align:center; padding: 20px; color:var(--text-muted);">Đang tải dữ liệu...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/layout.js"></script>
+    <script src="/js/api.js?v=20261221"></script>
+    <script src="/js/layout.js?v=20261221"></script>
     <script>
         injectLayout('departments', 'Quản lý Đơn vị');
         
@@ -83,7 +86,7 @@
                 const tbody = document.getElementById('dept-list');
                 
                 if(data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 20px; color:#64748b;">Chưa có đơn vị nào. Hãy tạo đơn vị đầu tiên!</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 20px; color:var(--text-muted);">Chưa có đơn vị nào. Hãy tạo đơn vị đầu tiên!</td></tr>';
                     return;
                 }
 
@@ -91,9 +94,9 @@
                 data.forEach((d, index) => {
                     html += `
                         <tr>
-                            <td style="color:#64748b; font-weight:bold;">${index + 1}</td>
-                            <td><b style="color:#334155;">${escapeHtml(d.name)}</b></td>
-                            <td style="color:#64748b;">${new Date(d.created_at).toLocaleDateString('vi-VN')}</td>
+                            <td style="color:var(--text-muted); font-weight:bold;">${index + 1}</td>
+                            <td><b style="color:var(--text);">${escapeHtml(d.name)}</b></td>
+                            <td style="color:var(--text-muted);">${new Date(d.created_at).toLocaleDateString('vi-VN')}</td>
                             <td style="text-align:right; white-space:nowrap;">
                                 <button class="btn btn-secondary btn-sm" onclick="editDept(${d.id}, '${escapeHtml(d.name.replace(/'/g, "\\'"))}')" title="Sửa"><i class="fas fa-edit"></i></button>
                                 <button class="btn btn-secondary btn-sm" style="color:var(--danger);" onclick="deleteDept(${d.id})" title="Xoá"><i class="fas fa-trash-alt"></i></button>
