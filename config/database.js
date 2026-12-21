@@ -1,10 +1,14 @@
 const { Pool } = require('pg');
 
+const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const isLocalDb = /@(localhost|127\.0\.0\.1|::1)(:|\/|$)/i.test(connectionString);
+const sslConfig = process.env.DATABASE_SSL === 'true'
+    ? { rejectUnauthorized: false }
+    : (process.env.DATABASE_SSL === 'false' || isLocalDb ? false : { rejectUnauthorized: false });
+
 const pool = new Pool({
-    connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL,
-    ssl: {
-        rejectUnauthorized: false
-    }
+    connectionString,
+    ssl: sslConfig
 });
 
 pool.on('error', (err, client) => {

@@ -9,6 +9,7 @@ require('dotenv').config();
 const db = require('./config/database');
 
 const app = express();
+app.set('trust proxy', 1);
 const port = process.env.PORT || 3000;
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -102,7 +103,7 @@ app.use((err, req, res, next) => {
     res.status(500).json({ message: 'Internal Server Error', error: err.message });
 });
 
-if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+if (!process.env.VERCEL) {
     require('./utils/cron')();
     app.listen(port, () => {
         console.log(`Server is running at http://localhost:${port}`);
