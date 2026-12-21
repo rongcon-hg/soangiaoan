@@ -60,8 +60,9 @@ body{margin:0;background:var(--bg);font-family:"Be Vietnam Pro",sans-serif;color
 .section-head h2{margin:0;color:var(--text);font-size:var(--text-lg);font-weight:600;letter-spacing:-0.015em}
 .section-head p{margin:4px 0 0;color:var(--text-light);font-size:var(--text-sm)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;background:var(--primary);color:#fff}
-button.secondary{background:#64748b}
+button{font-family:'Be Vietnam Pro',sans-serif;font-size:var(--text-sm);border:1px solid transparent;border-radius:var(--radius-sm);padding:8px 13px;font-weight:600;cursor:pointer;background:var(--primary);color:#fff;transition:background-color 180ms var(--ease),border-color 180ms var(--ease),color 180ms var(--ease)}
+button.secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+button.secondary:hover{background:var(--surface-subtle)}
 iframe{width:100%;border:0;display:block;background:#fff}
 #scheduleFrame{height:2200px}
 #plannerFrame{height:2500px}
@@ -133,9 +134,11 @@ html,body,button,input,select,textarea,label,table,th,td,div,span,p,h1,h2,h3,h4,
 #step3 .field-box input:focus, #step5 .field-box input:focus, #step5 .field-box select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(22,70,157,0.1); }
 #step3 .schedule-inline, #step5 .schedule-inline { display:flex; gap:10px; }
 #step3 .schedule-inline .field-box, #step5 .schedule-inline .field-box { flex:1; margin-bottom:0; }
-#step3 .btn, #step5 .btn { font:inherit; border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; color:#fff; display:inline-flex; align-items:center; gap:8px; justify-content:center; transition:background 0.2s; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
-#step3 .btn.primary, #step4 .btn.primary, #step5 .btn.primary { background:var(--primary); color:#fff; }
-#step3 .btn.primary:hover, #step5 .btn.primary:hover { background:#123a80; }
+#step3 .btn, #step4 .btn, #step5 .btn { font-family:'Be Vietnam Pro',sans-serif; font-size:var(--text-sm); border:1px solid transparent; border-radius:var(--radius-sm); padding:9px 15px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; justify-content:center; transition:background-color 180ms var(--ease),border-color 180ms var(--ease),color 180ms var(--ease); box-shadow:none; }
+#step3 .btn.primary, #step4 .btn.primary, #step5 .btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+#step3 .btn-secondary, #step4 .btn-secondary, #step5 .btn-secondary { background:var(--surface); color:var(--text); border-color:var(--border-strong); }
+#step3 .btn-secondary:hover, #step4 .btn-secondary:hover, #step5 .btn-secondary:hover { background:var(--surface-subtle); }
+#step3 .btn.primary:hover, #step4 .btn.primary:hover, #step5 .btn.primary:hover { background:var(--primary-dark); }
 #step3 .toolbar, #step5 .toolbar { display:flex; gap:10px; }
 #step3 h3, #step4 h3, #step5 h3 { margin-top:0; color:var(--text); font-size:var(--text-lg); margin-bottom:14px; display:flex; align-items:center; gap:8px; font-weight:600; letter-spacing:-0.01em; }
 #step3 .status, #step5 .status { padding:12px; border-radius:8px; font-size:14px; font-weight:600; text-align:center; }
@@ -696,10 +699,10 @@ html,body,button,input,select,textarea,option,label,table,th,td,div,span,p,h1,h2
 &lt;/div&gt;
 &lt;div style=&quot;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap&quot;&gt;
 &lt;button type=&quot;button&quot; onclick=&quot;buildSchedule(true)&quot;&gt;CHIA LỊCH&lt;/button&gt;
-&lt;button type=&quot;button&quot; style=&quot;background:#0284c7; color:#fff;&quot; onclick=&quot;addExtraSession()&quot;&gt;&lt;i class=&quot;fas fa-calendar-plus&quot;&gt;&lt;/i&gt; THÊM LỊCH&lt;/button&gt;
-&lt;button type=&quot;button&quot; onclick=&quot;manualSaveSchedule()&quot; style=&quot;background:#059669;color:#fff;&quot;&gt;💾 LƯU SỔ ĐẦU BÀI&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;gray&quot; onclick=&quot;addExtraSession()&quot;&gt;Thêm lịch&lt;/button&gt;
+&lt;button type=&quot;button&quot; onclick=&quot;manualSaveSchedule()&quot;&gt;Lưu Sổ đầu bài&lt;/button&gt;
 &lt;button type=&quot;button&quot; class=&quot;export&quot; onclick=&quot;exportExcel()&quot;&gt;XUẤT EXCEL&lt;/button&gt;
-&lt;button type=&quot;button&quot; class=&quot;export&quot; style=&quot;background:#dc2626;&quot; onclick=&quot;exportPDF()&quot;&gt;&lt;i class=&quot;fas fa-file-pdf&quot;&gt;&lt;/i&gt; XUẤT PDF&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;gray&quot; onclick=&quot;exportPDF()&quot;&gt;Xuất PDF&lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
 
@@ -707,7 +710,7 @@ html,body,button,input,select,textarea,option,label,table,th,td,div,span,p,h1,h2
 &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;&quot;&gt;
 &lt;div class=&quot;section-title&quot; style=&quot;margin:0;&quot;&gt;5. Sổ đầu bài&lt;/div&gt;
 &lt;div style=&quot;display:flex;gap:8px;&quot;&gt;
-  &lt;button type=&quot;button&quot; onclick=&quot;updateScheduleProgression()&quot; style=&quot;background:#16469d;color:#fff;padding:6px 12px;font-size:12px;display:inline-flex;align-items:center;gap:5px;border-radius:6px;&quot; title=&quot;Tự động tính lại nội dung và tiến độ các buổi sau khi chỉnh số tiết&quot;&gt;🔄 CẬP NHẬT LẠI TIẾN ĐỘ&lt;/button&gt;
+  &lt;button type=&quot;button&quot; class=&quot;gray&quot; onclick=&quot;updateScheduleProgression()&quot; style=&quot;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-radius:6px;color:#0B4DA2;border-color:#C3D8F5;background:#EBF2FC;&quot; title=&quot;Tự động tính lại nội dung và tiến độ các buổi sau khi chỉnh số tiết&quot;&gt;Cập nhật tiến độ&lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;sheet-wrap&quot;&gt;
@@ -2364,7 +2367,7 @@ function renderScheduleTable() {
    
    tr.innerHTML=`&lt;td class=&quot;stt&quot;&gt;${si+1}&lt;/td&gt;
    &lt;td class=&quot;date&quot;&gt;${fmt(dt)}&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#64748b&quot;&gt;${weekdayName(dt)}&lt;/span&gt;
-      &lt;br&gt;&lt;button type=&quot;button&quot; onclick=&quot;removeSessionByDate('${dateKey(dt)}', ${s.isExtra ? s.extId : 'null'})&quot; style=&quot;margin-top:4px; font-size:10px; padding:4px 6px; background:#fee2e2; color:#ef4444; border:1px solid #fca5a5; border-radius:4px; cursor:pointer;&quot; title=&quot;Xoá ngày này khỏi lịch trình&quot;&gt;&lt;i class=&quot;fas fa-trash-alt&quot;&gt;&lt;/i&gt; Xóa bớt&lt;/button&gt;
+      &lt;br&gt;&lt;button type=&quot;button&quot; onclick=&quot;removeSessionByDate('${dateKey(dt)}', ${s.isExtra ? s.extId : 'null'})&quot; style=&quot;margin-top:4px; font-family:'Be Vietnam Pro',sans-serif; font-size:11px; font-weight:500; padding:3px 7px; background:transparent; color:#B42318; border:1px solid #DFE3EA; border-radius:5px; cursor:pointer;&quot; title=&quot;Xoá ngày này khỏi lịch trình&quot;&gt;Xóa bớt&lt;/button&gt;
    &lt;/td&gt;
    &lt;td class=&quot;small&quot;&gt;&lt;input id=&quot;p_lt_${si}&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;15&quot; class=&quot;period-input&quot; value=&quot;${c.LT||0}&quot; onchange=&quot;onPeriodChange(${si}, 'LT', this.value)&quot;&gt;&lt;/td&gt;
    &lt;td class=&quot;small&quot;&gt;&lt;input id=&quot;p_th_${si}&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;15&quot; class=&quot;period-input&quot; value=&quot;${c.TH||0}&quot; onchange=&quot;onPeriodChange(${si}, 'TH', this.value)&quot;&gt;&lt;/td&gt;
@@ -2372,7 +2375,7 @@ function renderScheduleTable() {
    &lt;td class=&quot;content&quot;&gt;
    &lt;div class=&quot;manual-content-box&quot; contenteditable=&quot;true&quot; onblur=&quot;onContentChange(${si}, this)&quot; style=&quot;min-height:40px; padding:4px; border:1px dashed transparent; transition:border 0.2s;&quot; onfocus=&quot;this.style.border='1px dashed #cbd5e1'&quot;&gt;${content}&lt;/div&gt;
    &lt;div class=&quot;no-print export-hide&quot; contenteditable=&quot;false&quot; style=&quot;margin-top:8px&quot;&gt;
-     &lt;button type=&quot;button&quot; onclick=&quot;sendSessionToPlanner(${si})&quot; style=&quot;padding:6px 9px;font-size:12px;background:#16469d; color:#fff; border-radius:4px; border:none; cursor:pointer;&quot;&gt;SOẠN GIÁO ÁN BUỔI NÀY&lt;/button&gt;
+     &lt;button type=&quot;button&quot; onclick=&quot;sendSessionToPlanner(${si})&quot; style=&quot;padding:6px 10px;font-family:'Be Vietnam Pro',sans-serif;font-size:12px;font-weight:600;background:#0B4DA2;color:#fff;border-radius:6px;border:none;cursor:pointer;white-space:nowrap;&quot;&gt;Soạn giáo án&lt;/button&gt;
      ${saved ? `&lt;span style=&quot;font-size:11px; margin-left:8px; font-weight:600; color:${saved.status === 'APPROVED' ? '#059669' : (saved.status === 'PENDING' ? '#d97706' : (saved.status === 'REJECTED' ? '#dc2626' : '#16a34a'))};&quot;&gt;&lt;i class=&quot;fas fa-check-circle&quot; style=&quot;margin-right:3px;&quot;&gt;&lt;/i&gt;${saved.status === 'APPROVED' ? 'Đã duyệt' : (saved.status === 'PENDING' ? 'Chờ duyệt' : (saved.status === 'REJECTED' ? 'Bị từ chối' : 'Đã soạn'))}&lt;/span&gt;` : ''}
    &lt;/div&gt;
    &lt;/td&gt;
@@ -2933,9 +2936,9 @@ html,body,button,input,select,textarea,option,label,table,th,td,div,span,p,h1,h2
       &lt;p&gt;Chế độ bám sát Skill Soạn Giáo Án • Đúng mẫu • Đúng chương trình • Đúng thời gian • Nội dung chi tiết&lt;/p&gt;
     &lt;/div&gt;
     &lt;div class=&quot;toolbar&quot;&gt;
-      &lt;button class=&quot;btn primary&quot; id=&quot;btnSaveLesson&quot; title=&quot;Lưu giáo án&quot; style=&quot;background:#059669;display:none&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z&quot;&gt;&lt;/path&gt;&lt;polyline points=&quot;17 21 17 13 7 13 7 21&quot;&gt;&lt;/polyline&gt;&lt;polyline points=&quot;7 3 7 8 15 8&quot;&gt;&lt;/polyline&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Lưu giáo án&lt;/span&gt;&lt;/button&gt;
-      &lt;button class=&quot;btn primary&quot; id=&quot;btnShareLibrary&quot; title=&quot;Chia sẻ lên Thư viện&quot; style=&quot;background:#8b5cf6; display:none;&quot; onclick=&quot;parent.toggleLibrary()&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8&quot;&gt;&lt;/path&gt;&lt;polyline points=&quot;16 6 12 2 8 6&quot;&gt;&lt;/polyline&gt;&lt;line x1=&quot;12&quot; y1=&quot;2&quot; x2=&quot;12&quot; y2=&quot;15&quot;&gt;&lt;/line&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Chia sẻ&lt;/span&gt;&lt;/button&gt;
-      &lt;button class=&quot;btn primary&quot; id=&quot;btnSubmitApproval&quot; title=&quot;Gửi duyệt giáo án&quot; style=&quot;background:#f59e0b; display:none;&quot; onclick=&quot;parent.submitApproval()&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M22 2L11 13&quot;&gt;&lt;/path&gt;&lt;polygon points=&quot;22 2 15 22 11 13 2 9 22 2&quot;&gt;&lt;/polygon&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Gửi duyệt&lt;/span&gt;&lt;/button&gt;
+      &lt;button class=&quot;btn primary&quot; id=&quot;btnSaveLesson&quot; title=&quot;Lưu giáo án&quot; style=&quot;display:none&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z&quot;&gt;&lt;/path&gt;&lt;polyline points=&quot;17 21 17 13 7 13 7 21&quot;&gt;&lt;/polyline&gt;&lt;polyline points=&quot;7 3 7 8 15 8&quot;&gt;&lt;/polyline&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Lưu giáo án&lt;/span&gt;&lt;/button&gt;
+      &lt;button class=&quot;btn&quot; id=&quot;btnShareLibrary&quot; title=&quot;Chia sẻ lên Thư viện&quot; style=&quot;display:none;&quot; onclick=&quot;parent.toggleLibrary()&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8&quot;&gt;&lt;/path&gt;&lt;polyline points=&quot;16 6 12 2 8 6&quot;&gt;&lt;/polyline&gt;&lt;line x1=&quot;12&quot; y1=&quot;2&quot; x2=&quot;12&quot; y2=&quot;15&quot;&gt;&lt;/line&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Chia sẻ&lt;/span&gt;&lt;/button&gt;
+      &lt;button class=&quot;btn&quot; id=&quot;btnSubmitApproval&quot; title=&quot;Gửi duyệt giáo án&quot; style=&quot;display:none;color:#0B4DA2;border-color:#C3D8F5;background:#EBF2FC;&quot; onclick=&quot;parent.submitApproval()&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M22 2L11 13&quot;&gt;&lt;/path&gt;&lt;polygon points=&quot;22 2 15 22 11 13 2 9 22 2&quot;&gt;&lt;/polygon&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Gửi duyệt&lt;/span&gt;&lt;/button&gt;
       &lt;button class=&quot;btn primary&quot; id=&quot;btnExportWord&quot; title=&quot;Xuất Word&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z&quot;&gt;&lt;/path&gt;&lt;polyline points=&quot;8 10 10 16 12 10 14 16 16 10&quot;&gt;&lt;/polyline&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Xuất Word&lt;/span&gt;&lt;/button&gt;
       &lt;button class=&quot;btn primary&quot; id=&quot;btnExportPdf&quot; title=&quot;Xuất PDF A4 sạch, không có header/footer của trình duyệt&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z&quot;&gt;&lt;/path&gt;&lt;polyline points=&quot;14 2 14 8 20 8&quot;&gt;&lt;/polyline&gt;&lt;line x1=&quot;16&quot; y1=&quot;13&quot; x2=&quot;8&quot; y2=&quot;13&quot;&gt;&lt;/line&gt;&lt;line x1=&quot;16&quot; y1=&quot;17&quot; x2=&quot;8&quot; y2=&quot;17&quot;&gt;&lt;/line&gt;&lt;polyline points=&quot;10 9 9 9 8 9&quot;&gt;&lt;/polyline&gt;&lt;/svg&gt; &lt;span class=&quot;btn-text&quot;&gt;Xuất PDF&lt;/span&gt;&lt;/button&gt;
     &lt;/div&gt;
@@ -4112,7 +4115,7 @@ function buildPaper(){
         &lt;td class=&quot;tt&quot;&gt;${ttCounter}&lt;/td&gt;
         &lt;td colspan=&quot;3&quot; class=&quot;content editable ai-content-cell&quot; contenteditable=&quot;true&quot;&gt;&lt;b&gt;${escapeHtml(r.title).replace(/\n/g, '&lt;br&gt;')}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;ai-text&quot;&gt;${escapeHtml(r.content)}&lt;/span&gt;
           &lt;div class=&quot;ai-tools no-print&quot; contenteditable=&quot;false&quot;&gt;
-            &lt;button class=&quot;ai-btn&quot; style=&quot;background:#0284c7;color:#fff;&quot; onclick=&quot;runRowTextbook(this)&quot;&gt;📖 Triển khai từ Giáo trình&lt;/button&gt;
+            &lt;button class=&quot;ai-btn&quot; style=&quot;background:#EBF2FC;color:#0B4DA2;border-color:#C3D8F5;font-weight:600;&quot; onclick=&quot;runRowTextbook(this)&quot;&gt;Triển khai từ giáo trình&lt;/button&gt;
             &lt;button class=&quot;ai-btn&quot; onclick=&quot;runRowAI(this,'expand')&quot;&gt;✨ Triển khai bằng AI&lt;/button&gt;
             &lt;button class=&quot;ai-btn&quot; onclick=&quot;runRowAI(this,'rewrite')&quot;&gt;✍ Viết lại&lt;/button&gt;
             &lt;button class=&quot;ai-btn&quot; onclick=&quot;runRowAI(this,'example')&quot;&gt;➕ Ví dụ&lt;/button&gt;
@@ -4129,7 +4132,7 @@ function buildPaper(){
       &lt;td class=&quot;tt&quot;&gt;${ttCounter}&lt;/td&gt;
       &lt;td class=&quot;content editable ai-content-cell&quot; contenteditable=&quot;true&quot;&gt;&lt;b&gt;${escapeHtml(r.title).replace(/\n/g, '&lt;br&gt;')}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;ai-text&quot;&gt;${escapeHtml(r.content)}&lt;/span&gt;
         &lt;div class=&quot;ai-tools no-print&quot; contenteditable=&quot;false&quot;&gt;
-          &lt;button class=&quot;ai-btn&quot; style=&quot;background:#0284c7;color:#fff;&quot; onclick=&quot;runRowTextbook(this)&quot;&gt;📖 Triển khai từ Giáo trình&lt;/button&gt;
+          &lt;button class=&quot;ai-btn&quot; style=&quot;background:#EBF2FC;color:#0B4DA2;border-color:#C3D8F5;font-weight:600;&quot; onclick=&quot;runRowTextbook(this)&quot;&gt;Triển khai từ giáo trình&lt;/button&gt;
           &lt;button class=&quot;ai-btn&quot; onclick=&quot;runRowAI(this,'expand')&quot;&gt;✨ Triển khai bằng AI&lt;/button&gt;
           &lt;button class=&quot;ai-btn&quot; onclick=&quot;runRowAI(this,'rewrite')&quot;&gt;✍ Viết lại&lt;/button&gt;
           &lt;button class=&quot;ai-btn&quot; onclick=&quot;runRowAI(this,'example')&quot;&gt;➕ Ví dụ&lt;/button&gt;
@@ -5980,7 +5983,7 @@ init();
         </div>
       </div>
       
-      <button class="btn primary" id="btnGenerateExam" onclick="runGenerateExam()" style="width:100%; margin-top:20px; font-size:15px;">
+      <button class="btn primary" id="btnGenerateExam" onclick="runGenerateExam()" style="width:100%; margin-top:16px;">
          <i class="fas fa-magic"></i> Tạo Đề Thi Bằng Gemini
       </button>
       
@@ -6046,7 +6049,7 @@ init();
         <input type="number" id="numSlides" value="10" min="1" max="100" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none;">
       </div>
       
-      <button class="btn primary" id="btnGenerateSlide" onclick="runGenerateSlidePrompt()" style="width:100%; margin-top:20px; font-size:15px;">
+      <button class="btn primary" id="btnGenerateSlide" onclick="runGenerateSlidePrompt()" style="width:100%; margin-top:16px;">
          <i class="fas fa-magic"></i> Thiết Kế Slide Bằng AI
       </button>
     </div>
@@ -6123,7 +6126,7 @@ init();
         </select>
       </div>
       
-      <button class="btn primary" id="btnGenerateSelfStudy" onclick="runGenerateSelfStudy()" style="width:100%; margin-top:18px; font-size:15px;">
+      <button class="btn primary" id="btnGenerateSelfStudy" onclick="runGenerateSelfStudy()" style="width:100%; margin-top:16px;">
          <i class="fas fa-magic"></i> Tạo Hoạt Động Tự Học Bằng AI
       </button>
       
