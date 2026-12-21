@@ -2645,8 +2645,8 @@ function sendSessionToPlanner(index){
 
  const payload={
    source:&quot;so-dau-bai&quot;,
-   courseName:course.name||&quot;&quot;,
-   courseCode:course.code||&quot;&quot;,
+   courseName:course.name||(window.parent &amp;&amp; window.parent.currentProject &amp;&amp; window.parent.currentProject.name)||&quot;&quot;,
+   courseCode:course.code||(window.parent &amp;&amp; window.parent.currentProject &amp;&amp; window.parent.currentProject.course_code)||&quot;&quot;,
    systemType:course.systemType||&quot;&quot;,
    className:course.className||&quot;&quot;,
    date:fmt(new Date(s.date)),
@@ -5664,6 +5664,11 @@ async function receiveScheduleSession(data){
 
   setFullProgramFromSchedule(pld);
 
+  // Ignore partial metadata payloads before the user selects a session from Step 1
+  if(pld.source !== &quot;so-dau-bai&quot; &amp;&amp; (!sourceName || !sourceCode)){
+    return;
+  }
+
   if(!sourceName || !sourceCode){
     if(info){
       info.className=&quot;status bad&quot;;
@@ -6362,6 +6367,9 @@ window.addEventListener("message", async e => {
     window._lastSchedulePayload.fullProgram = e.data.payload.fullProgram;
     if(e.data.payload.textbookData) window._lastSchedulePayload.textbookData = e.data.payload.textbookData;
     if(e.data.payload.courseName) window._lastSchedulePayload.courseName = e.data.payload.courseName;
+    else if(!window._lastSchedulePayload.courseName && currentProject?.name) window._lastSchedulePayload.courseName = currentProject.name;
+    if(e.data.payload.courseCode) window._lastSchedulePayload.courseCode = e.data.payload.courseCode;
+    else if(!window._lastSchedulePayload.courseCode && currentProject?.course_code) window._lastSchedulePayload.courseCode = currentProject.course_code;
     if(e.data.payload.rawCurriculumText) window._lastSchedulePayload.rawCurriculumText = e.data.payload.rawCurriculumText;
     
     
@@ -6432,13 +6440,14 @@ window.addEventListener("message", async e => {
   }
 
   if(e.data?.type === "PLANNER_FRAME_READY") {
-    if(window._lastSchedulePayload) {
+    const lp = window._lastSchedulePayload;
+    if(lp && lp.source === "so-dau-bai" && lp.courseName && lp.courseCode) {
       const pf = document.getElementById("plannerFrame");
       if(pf && pf.contentWindow) {
         if(typeof pf.contentWindow.receiveScheduleSession === "function") {
-          pf.contentWindow.receiveScheduleSession(window._lastSchedulePayload);
+          pf.contentWindow.receiveScheduleSession(lp);
         }
-        pf.contentWindow.postMessage({type:"LOAD_SCHEDULE_SESSION",payload:window._lastSchedulePayload},"*");
+        pf.contentWindow.postMessage({type:"LOAD_SCHEDULE_SESSION",payload:lp},"*");
       }
     }
   }
