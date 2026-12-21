@@ -134,10 +134,10 @@ html,body,button,input,select,textarea,label,table,th,td,div,span,p,h1,h2,h3,h4,
 #step3 .schedule-inline, #step5 .schedule-inline { display:flex; gap:10px; }
 #step3 .schedule-inline .field-box, #step5 .schedule-inline .field-box { flex:1; margin-bottom:0; }
 #step3 .btn, #step5 .btn { font:inherit; border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; color:#fff; display:inline-flex; align-items:center; gap:8px; justify-content:center; transition:background 0.2s; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
-#step3 .btn.primary, #step5 .btn.primary { background:var(--primary); }
+#step3 .btn.primary, #step4 .btn.primary, #step5 .btn.primary { background:var(--primary); color:#fff; }
 #step3 .btn.primary:hover, #step5 .btn.primary:hover { background:#123a80; }
 #step3 .toolbar, #step5 .toolbar { display:flex; gap:10px; }
-#step3 h3, #step5 h3 { margin-top:0; color:var(--text); font-size:16px; margin-bottom:18px; display:flex; align-items:center; gap:8px; text-transform:uppercase; font-weight:700; }
+#step3 h3, #step4 h3, #step5 h3 { margin-top:0; color:var(--text); font-size:var(--text-lg); margin-bottom:14px; display:flex; align-items:center; gap:8px; font-weight:600; letter-spacing:-0.01em; }
 #step3 .status, #step5 .status { padding:12px; border-radius:8px; font-size:14px; font-weight:600; text-align:center; }
 #step3 .status.warn, #step5 .status.warn { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
 #step3 .status.success, #step5 .status.success { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
@@ -164,7 +164,7 @@ html,body,button,input,select,textarea,label,table,th,td,div,span,p,h1,h2,h3,h4,
 <div class="step-pill" onclick="switchTab(2)" style="cursor:pointer;" title="Chuyển sang Bước 2">Bước 2 · Soạn giáo án</div>
 <div class="step-pill" onclick="switchTab(3)" style="cursor:pointer;" title="Chuyển sang Bước 3">Bước 3 · Đề thi AI</div>
         <div class="step-pill" onclick="switchTab(4)" style="cursor:pointer;" title="Chuyển sang Bước 4">Bước 4 · Slide AI</div>
-<div class="step-pill" onclick="switchTab(5)" style="cursor:pointer;" title="Chuyển sang Bước 5">Bước 5 · Tự học AI</div><a href="/templates/chuong_trinh_mon_hoc_mau.docx" download="chuong_trinh_mon_hoc_mau.docx" class="download-btn-mobile" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 99px; text-decoration: none; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='var(--bg)'"><i class="fas fa-download" style="color:var(--primary)"></i> Tải file mẫu Chương trình</a></div>
+<div class="step-pill" onclick="switchTab(5)" style="cursor:pointer;" title="Chuyển sang Bước 5">Bước 5 · Tự học AI</div><a href="/templates/chuong_trinh_mon_hoc_mau.docx" download="chuong_trinh_mon_hoc_mau.docx" class="download-btn-mobile btn btn-secondary btn-xs" style="margin-left:auto; margin-bottom:6px;"><i class="fas fa-download" style="color:var(--primary)"></i> Tải file mẫu Chương trình</a></div>
 </div>
 
 <section class="section" id="step1">
@@ -195,14 +195,14 @@ window.alert = function(msg) {
                 title: lines[0],
                 html: `<div style='font-size:14.5px; line-height:1.6; color:#334155; text-align:center;'>${lines.slice(1).join('<br>')}</div>`,
                 icon: 'info',
-                confirmButtonColor: '#16469d',
+                confirmButtonColor: '#0B4DA2',
                 confirmButtonText: 'Đã hiểu'
             });
         } else {
             Swal.fire({
                 html: `<div style='font-size:14.5px; line-height:1.6; color:#334155; text-align:center;'>${clean.replace(/\n/g, '<br>')}</div>`,
                 icon: 'info',
-                confirmButtonColor: '#16469d',
+                confirmButtonColor: '#0B4DA2',
                 confirmButtonText: 'Đã hiểu'
             });
         }
@@ -216,7 +216,7 @@ window.customConfirm = async function(msg) {
         text: msg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#16469d',
+        confirmButtonColor: '#0B4DA2',
         cancelButtonColor: '#d33',
         confirmButtonText: 'Đồng ý',
         cancelButtonText: 'Hủy'
@@ -228,22 +228,29 @@ window.customConfirm = async function(msg) {
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
 &lt;title&gt;Lập Sổ đầu bài từ Chương trình môn học - By Hunha Hữu Nhân&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
 &lt;script src=&quot;https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js&quot;&gt;&lt;/script&gt;
 &lt;script&gt;if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = &quot;https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js&quot;;&lt;/script&gt;
 &lt;style&gt;
-body{font-family:&quot;Times New Roman&quot;,Times,serif;margin:0;background:#f3f6fa;color:#172033}
-header{background:#16469d;color:#fff;padding:17px 22px}
-header h1{margin:0 0 5px;font-size:22px}
-.wrap{/* max-width:1400px; */margin:18px auto;padding:0 14px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:15px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
-.section-title{font-size:18px;font-weight:800;color:#123d82;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-label{font-weight:700;font-size:13px;display:block;margin-bottom:5px}
-input,select{font:inherit;padding:8px;border:1px solid #b8c2d0;border-radius:7px;width:100%;box-sizing:border-box}
-button{font:inherit;border:0;border-radius:8px;padding:10px 14px;font-weight:700;background:#16469d;color:#fff;cursor:pointer}
-button.export{background:#15803d}
-button.gray{background:#64748b}
+:root{--ui-bg:#F4F6F9;--ui-surface:#FFFFFF;--ui-subtle:#EEF1F6;--ui-ink:#111827;--ui-muted:#4B5563;--ui-line:#DFE3EA;--ui-line-strong:#C5CDD9;--ui-primary:#0B4DA2;--ui-primary-dark:#083B7D;--ui-success:#0F7A4D;--ui-warning:#9A5B00;--ui-danger:#B42318;--ui-ease:cubic-bezier(0.22,1,0.36,1)}
+body{font-family:&quot;Be Vietnam Pro&quot;,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif;margin:0;background:var(--ui-bg);color:var(--ui-ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+header{background:var(--ui-surface);color:var(--ui-ink);padding:16px 20px;border-bottom:1px solid var(--ui-line)}
+header h1{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:var(--ui-ink)}
+header p,header small,header div{color:var(--ui-muted)}
+.wrap{margin:16px auto;padding:0 16px}
+.card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.section-title{font-size:16px;font-weight:600;letter-spacing:-0.01em;color:var(--ui-ink);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{font-weight:500;font-size:13px;color:var(--ui-muted);display:block;margin-bottom:5px}
+input,select{font-family:&quot;Be Vietnam Pro&quot;,sans-serif;font-size:14px;padding:8px 11px;border:1px solid var(--ui-line-strong);border-radius:6px;width:100%;box-sizing:border-box;background:var(--ui-surface);color:var(--ui-ink);outline:none;transition:border-color 180ms var(--ui-ease),box-shadow 180ms var(--ui-ease)}
+input:focus,select:focus{border-color:var(--ui-primary);box-shadow:0 0 0 3px #EBF2FC}
+button{font-family:&quot;Be Vietnam Pro&quot;,sans-serif;font-size:13px;border:1px solid transparent;border-radius:6px;padding:8px 14px;font-weight:600;background:var(--ui-primary);color:#fff;cursor:pointer;line-height:1.25;transition:background-color 180ms var(--ui-ease),border-color 180ms var(--ui-ease),color 180ms var(--ui-ease)}
+button:hover{background:var(--ui-primary-dark)}
+button.export{background:var(--ui-surface);color:var(--ui-success);border-color:rgba(15,122,77,.35)}
+button.export:hover{background:#E6F4EE}
+button.gray{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line-strong)}
+button.gray:hover{background:var(--ui-subtle)}
 
 /* Dark Mode for Schedule Frame */
 body.dark-mode {
@@ -280,10 +287,10 @@ body.dark-mode .notice, body.dark-mode .warning { background: #334155; border-co
 
 .notice{background:#ecfdf5;border:1px solid #86efac;color:#166534;padding:10px;border-radius:8px;margin-top:10px}
 .warning{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:10px;border-radius:8px;margin-top:10px}
-.filebox{border:2px dashed #9db2d0;border-radius:10px;padding:14px;background:#f8fbff}
+.filebox{border:1px dashed var(--ui-line-strong);border-radius:8px;padding:14px 16px;background:var(--ui-subtle)}
 .file-status{margin-top:8px;font-size:13px;color:#475569}
 .week-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
-.slot{border:1px solid #d9e1ec;border-radius:9px;padding:10px;background:#fafcff}
+.slot{border:1px solid var(--ui-line);border-radius:8px;padding:12px;background:var(--ui-subtle)}
 .sheet-wrap{overflow:auto;border:1px solid #888}
 table.sheet{border-collapse:collapse;width:100%;min-width:1150px;background:#fff;font-family:&quot;Times New Roman&quot;,serif}
 .sheet th,.sheet td{border:1px solid #222;padding:5px 6px;vertical-align:middle}
@@ -294,7 +301,7 @@ table.sheet{border-collapse:collapse;width:100%;min-width:1150px;background:#fff
 .period-input{width:42px;height:28px;text-align:center;font-family:&quot;Times New Roman&quot;,serif;font-size:13px;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;padding:2px;background:#f8fafc;transition:border-color 0.2s, background 0.2s;}
 .period-input:focus{outline:none;border-color:#16469d;background:#fff;box-shadow:0 0 0 2px rgba(22,70,157,0.15);}
 .lesson-title{font-weight:bold;margin:0 0 2px}.major{font-weight:bold;margin:2px 0}.sub{margin:1px 0 1px 18px}
-.kpi{border:1px solid #dde5ef;border-radius:9px;padding:10px}.kpi b{display:block;font-size:18px;margin-top:4px}.kpi .breakdown{font-size:13px;line-height:1.55;margin-top:7px;color:#334155}.pending{color:#b45309;font-weight:700}
+.kpi{border:1px solid var(--ui-line);border-radius:8px;padding:12px 14px;background:var(--ui-surface)}.kpi b{display:block;font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-top:4px;color:var(--ui-ink)}.kpi .breakdown{font-size:13px;line-height:1.55;margin-top:6px;color:var(--ui-muted)}.pending{color:var(--ui-warning);font-weight:600}
 
 
 
@@ -2734,7 +2741,7 @@ document.getElementById(&quot;tbody&quot;).innerHTML=&quot;&quot;;
 window._originalAlert = window.alert;
 window.alert = function(msg) {
     if(typeof Swal !== 'undefined') {
-        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: '#16469d' });
+        Swal.fire({ text: msg, icon: 'info', confirmButtonColor: '#0B4DA2' });
     } else {
         window._originalAlert(msg);
     }
@@ -2745,7 +2752,7 @@ window.customConfirm = async function(msg) {
         text: msg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#16469d',
+        confirmButtonColor: '#0B4DA2',
         cancelButtonColor: '#d33',
         confirmButtonText: 'Đồng ý',
         cancelButtonText: 'Hủy'
@@ -2757,14 +2764,15 @@ window.customConfirm = async function(msg) {
   &lt;meta charset=&quot;utf-8&quot; /&gt;
   &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot; /&gt;
   &lt;title&gt;Soạn Giáo Án - Bách khoa Nam Sài Gòn&lt;/title&gt;
+  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
   &lt;style&gt;
     :root{
-      --bg:#f4f7fb;--card:#fff;--text:#1f2937;--muted:#667085;--line:#dbe2ea;
-      --primary:#1f4fa3;--primary2:#173e80;--ok:#117a45;--warn:#b26a00;--danger:#b42318;
-      --soft:#eef4ff;--shadow:0 10px 30px rgba(31,79,163,.08)
+      --bg:#F4F6F9;--card:#FFFFFF;--text:#111827;--muted:#4B5563;--line:#DFE3EA;--line-strong:#C5CDD9;
+      --primary:#0B4DA2;--primary2:#083B7D;--ok:#0F7A4D;--warn:#9A5B00;--danger:#B42318;
+      --soft:#EBF2FC;--subtle:#EEF1F6;--shadow:0 1px 2px rgba(17,24,39,.04);--ease:cubic-bezier(0.22,1,0.36,1)
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:&quot;Times New Roman&quot;,Times,serif;background:var(--bg);color:var(--text)}
+    body{margin:0;font-family:&quot;Be Vietnam Pro&quot;,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif;font-size:14px;line-height:1.5;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 
 @page{size:A4 portrait;margin:20mm 15mm 20mm 20mm}
 .paper{
@@ -2773,9 +2781,10 @@ window.customConfirm = async function(msg) {
   margin:0 auto;
   padding:20mm 15mm 20mm 20mm;
   background:#fff;
+  font-family:&quot;Times New Roman&quot;,Times,serif;
   box-sizing:border-box;
   border:1px solid #cfd6df;
-  box-shadow:0 5px 18px rgba(0,0,0,.06);
+  box-shadow:0 4px 16px rgba(17,24,39,.06);
   overflow:visible;
 }
 .paper *{box-sizing:border-box}
@@ -2797,23 +2806,25 @@ window.customConfirm = async function(msg) {
   .paper thead{display:table-header-group}
   .paper tfoot{display:table-footer-group}
 }
-    button,input,select,textarea{font:inherit}
-    .app{/* max-width:1500px; */margin:auto;padding:18px}
-    .topbar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}
-    .brand h1{margin:0;font-size:30px;color:var(--primary)}
-    .brand p{margin:5px 0 0;color:var(--muted)}
+    button,input,select,textarea{font-family:&quot;Be Vietnam Pro&quot;,sans-serif;font-size:14px}
+    .app{margin:auto;padding:16px}
+    .topbar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+    .brand h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--text)}
+    .brand p{margin:3px 0 0;font-size:13px;color:var(--muted)}
     .toolbar{display:flex;flex-wrap:wrap;gap:8px}
-    .btn{border:1px solid var(--line);background:#fff;padding:9px 13px;border-radius:10px;cursor:pointer}
-    .btn:hover{filter:brightness(.98)}
+    .btn{border:1px solid var(--line-strong);background:var(--card);color:var(--text);font-size:13px;font-weight:600;padding:8px 13px;border-radius:6px;cursor:pointer;line-height:1.25;transition:background-color 180ms var(--ease),border-color 180ms var(--ease),color 180ms var(--ease)}
+    .btn:hover{background:var(--subtle)}
     .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
     .btn.primary:hover{background:var(--primary2)}
-    .btn.danger{color:var(--danger);border-color:#f2c7c3}
-    .grid{display:grid;grid-template-columns:420px 1fr;gap:16px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
-    .card h2{margin:0;padding:14px 16px;border-bottom:1px solid var(--line);font-size:20px}
+    .btn.danger{color:var(--danger);border-color:var(--line);background:transparent}
+    .btn.danger:hover{background:#FDECEA;border-color:transparent}
+    .grid{display:grid;grid-template-columns:410px 1fr;gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+    .card h2{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;letter-spacing:-0.01em;color:var(--text)}
     .panel{padding:14px 16px}
-    label{display:block;font-weight:bold;margin:10px 0 6px}
-    select,input,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff}
+    label{display:block;font-weight:500;font-size:13px;color:var(--muted);margin:10px 0 5px}
+    select,input,textarea{width:100%;border:1px solid var(--line-strong);border-radius:6px;padding:8px 11px;background:#fff;color:var(--text);outline:none;transition:border-color 180ms var(--ease),box-shadow 180ms var(--ease)}
+    select:focus,input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}
     textarea{min-height:86px;resize:vertical}
     .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .hint{font-size:13px;color:var(--muted);margin-top:5px}
@@ -2847,7 +2858,7 @@ table.ga th:nth-child(5),table.ga td:nth-child(5){width:10%}
     .editable{min-height:28px}
     .activity{width:22%}
 .ai-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.ai-btn{font-size:11px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:#f8fafc;cursor:pointer}
+.ai-btn{font-family:&quot;Be Vietnam Pro&quot;,sans-serif;font-size:12px;font-weight:500;padding:4px 9px;border-radius:6px;border:1px solid var(--line-strong);background:var(--card);color:var(--text);cursor:pointer;transition:background-color 180ms var(--ease),border-color 180ms var(--ease)}
 .ai-btn:hover{background:#eef4ff}
 .ai-loading{opacity:.6;pointer-events:none}
     .content{width:41%}
@@ -4775,7 +4786,7 @@ ${textContent}`;
               title: 'Đã tạo Dàn ý Slide',
               text: 'Dàn ý Slide đã được thêm vào cuối trang. Bạn có thể xem và Xuất File Word/PDF thành các file riêng biệt!',
               icon: 'success',
-              confirmButtonColor: '#16469d'
+              confirmButtonColor: '#0B4DA2'
           });
       }
   } catch(e) {
@@ -4842,7 +4853,7 @@ ${textContent}`;
               title: 'Hoàn tất!',
               text: 'Đã sinh bộ câu hỏi và bài tập thành công ở cuối giáo án.',
               icon: 'success',
-              confirmButtonColor: '#16469d'
+              confirmButtonColor: '#0B4DA2'
           });
       } else {
           alert(&quot;Đã sinh bộ câu hỏi thành công!&quot;);
@@ -5914,7 +5925,7 @@ init();
 <section class="section" id="step3" style="display:none;">
   <div class="section-head">
     <div>
-      <h2>BƯỚC 3. TẠO ĐỀ KIỂM TRA & THỰC HÀNH</h2>
+      <h2>Bước 3: Tạo đề kiểm tra & thực hành</h2>
       <p>Tự động sinh đề thi bám sát nội dung chương trình và giáo trình đã cung cấp.</p>
     </div>
     <div class="actions">
@@ -5925,7 +5936,7 @@ init();
   <div class="split" style="gap:20px; align-items:flex-start;">
     <!-- Left Panel: Settings -->
     <div class="panel" style="flex:1;">
-      <h3><i class="fas fa-cogs" style="color:#16469d;"></i> Cấu hình Đề thi</h3>
+      <h3>Cấu hình đề thi</h3>
       
       <div class="field-box" style="margin-top:15px;">
         <label>Phạm vi kiến thức (Chọn các chương/bài):</label>
@@ -5936,7 +5947,7 @@ init();
       
       <div class="field-box" style="margin-top:15px;">
         <label>Loại đề thi</label>
-        <select id="examType" onchange="toggleExamTypeInputs()" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none; background:#fff;">
+        <select id="examType" onchange="toggleExamTypeInputs()" style="width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; font:inherit; outline:none; background:var(--surface); color:var(--text);">
            <option value="ket-hop" selected>Kết hợp (Trắc nghiệm & Tự luận)</option>
            <option value="trac-nghiem">Chỉ thi Trắc nghiệm</option>
            <option value="tu-luan">Chỉ thi Tự luận / Thực hành</option>
@@ -5961,7 +5972,7 @@ init();
         </div>
         <div class="field-box">
           <label>Mức độ khó</label>
-          <select id="examDifficulty" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none; background:#fff;">
+          <select id="examDifficulty" style="width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; font:inherit; outline:none; background:var(--surface); color:var(--text);">
              <option value="Cơ bản">Cơ bản</option>
              <option value="Trung bình" selected>Trung bình</option>
              <option value="Nâng cao">Nâng cao</option>
@@ -5979,7 +5990,7 @@ init();
     <!-- Right Panel: Output -->
     <div class="panel" style="flex:2;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-         <h3 style="margin:0;"><i class="fas fa-file-alt" style="color:#16469d;"></i> Xem trước Đề thi</h3>
+         <h3 style="margin:0;">Xem trước đề thi</h3>
          <div class="toolbar" style="display:flex; gap:10px;">
            <button class="btn btn-secondary" onclick="exportExamWord()"><i class="far fa-file-word"></i> Xuất Word</button>
            <button class="btn btn-secondary" onclick="exportExamPdf()"><i class="far fa-file-pdf"></i> Xuất PDF</button>
@@ -6001,7 +6012,7 @@ init();
 <section class="section" id="step4" style="display:none;">
   <div class="section-head">
     <div>
-      <h2>BƯỚC 4. THIẾT KẾ SLIDE THUYẾT TRÌNH (AI)</h2>
+      <h2>Bước 4: Thiết kế slide thuyết trình</h2>
       <p>Sử dụng AI để tự động thiết kế cấu trúc và nội dung chi tiết cho Slide bài giảng.</p>
     </div>
     <div class="actions">
@@ -6012,7 +6023,7 @@ init();
   <div class="split" style="gap:20px; align-items:flex-start;">
     <!-- Left Panel: Settings -->
     <div class="panel" style="flex:1;">
-      <h3><i class="fas fa-desktop" style="color:#16469d;"></i> Cấu hình Slide</h3>
+      <h3>Cấu hình slide</h3>
       
       <div class="field-box" style="margin-top:15px;">
         <label>Phạm vi kiến thức (Chọn các chương/bài):</label>
@@ -6023,7 +6034,7 @@ init();
 
       <div class="field-box" style="margin-top:15px;">
         <label>Phong cách thiết kế / Trình bày</label>
-        <select id="slideStyle" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none; background:#fff;">
+        <select id="slideStyle" style="width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; font:inherit; outline:none; background:var(--surface); color:var(--text);">
            <option value="chuyên nghiệp, tinh gọn, ít chữ" selected>Chuyên nghiệp, tinh gọn</option>
            <option value="sáng tạo, nhiều hình ảnh minh họa thực tế">Sáng tạo, nhiều hình ảnh minh họa</option>
            <option value="học thuật, chi tiết, cung cấp nhiều số liệu và định nghĩa">Học thuật, chi tiết (nhiều chữ/số liệu)</option>
@@ -6043,13 +6054,13 @@ init();
     <!-- Right Panel: Output -->
     <div class="panel" style="flex:2;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-         <h3 style="margin:0;"><i class="fas fa-file-powerpoint" style="color:#16469d;"></i> Nội dung Slide</h3>
+         <h3 style="margin:0;">Nội dung slide</h3>
          <div class="toolbar" style="display:flex; gap:10px;">
              <button class="btn btn-secondary" onclick="copySlidePrompt()" id="btnCopyPrompt"><i class="far fa-copy"></i> Sao chép</button>
              <button class="btn btn-primary" onclick="exportPPTX()" id="btnExportPPTX" style="margin-left:6px;"><i class="far fa-file-powerpoint"></i> Xuất PPTX</button>
          </div>
       </div>
-      <div id="slidePromptPaper" style="min-height:400px; padding:20px; border:1px solid var(--border); border-radius:8px; background:#fafafa; white-space:pre-wrap; font-family:monospace; font-size:14.5px; color:#1e293b; line-height:1.6;">Kết quả thiết kế Slide sẽ hiển thị tại đây sau khi AI xử lý xong...</div>
+      <div id="slidePromptPaper" style="min-height:400px; padding:20px; border:1px solid var(--border); border-radius:8px; background:var(--surface-subtle); white-space:pre-wrap; font-family:'Be Vietnam Pro',sans-serif; font-size:14px; color:var(--text); line-height:1.65;">Kết quả thiết kế Slide sẽ hiển thị tại đây sau khi AI xử lý xong...</div>
     </div>
   </div>
 </section>
@@ -6057,7 +6068,7 @@ init();
 <section class="section" id="step5" style="display:none;">
   <div class="section-head">
     <div>
-      <h2>BƯỚC 5. HOẠT ĐỘNG TỰ HỌC CỦA SINH VIÊN (AI)</h2>
+      <h2>Bước 5: Hoạt động tự học của sinh viên</h2>
       <p>Tự động thiết kế Phiếu hướng dẫn tự học bám sát từng bài, từng đề mục theo Chương trình đào tạo và Giáo trình.</p>
     </div>
     <div class="actions">
@@ -6068,7 +6079,7 @@ init();
   <div class="split" style="gap:20px; align-items:flex-start;">
     <!-- Left Panel: Settings -->
     <div class="panel" style="flex:1;">
-      <h3><i class="fas fa-user-graduate" style="color:#16469d;"></i> Cấu hình Hoạt động tự học</h3>
+      <h3>Cấu hình hoạt động tự học</h3>
       
       <div class="field-box" style="margin-top:15px;">
         <label>Phạm vi kiến thức (Chọn các chương/bài):</label>
@@ -6079,7 +6090,7 @@ init();
 
       <div class="field-box" style="margin-top:12px;">
         <label>Mục đích & Trọng tâm tự học</label>
-        <select id="selfStudyGoal" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none; background:#fff;">
+        <select id="selfStudyGoal" style="width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; font:inherit; outline:none; background:var(--surface); color:var(--text);">
            <option value="Toàn diện (Chuẩn bị bài mới, Ôn tập củng cố, Bài tập vận dụng và mở rộng)" selected>Toàn diện (Trước, trong & sau buổi học)</option>
            <option value="Chuẩn bị bài mới trước khi lên lớp (Đọc giáo trình, tra cứu thuật ngữ, câu hỏi định hướng)">Chuẩn bị bài mới trước khi lên lớp</option>
            <option value="Ôn tập và hệ thống hóa kiến thức sau buổi học (Vẽ sơ đồ tư duy, tóm tắt cốt lõi, câu hỏi ôn tập)">Ôn tập & Củng cố kiến thức sau buổi học</option>
@@ -6094,7 +6105,7 @@ init();
         </div>
         <div class="field-box">
           <label>Hình thức nộp sản phẩm</label>
-          <select id="selfStudySubmission" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none; background:#fff;">
+          <select id="selfStudySubmission" style="width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; font:inherit; outline:none; background:var(--surface); color:var(--text);">
              <option value="Vở ghi chép / Báo cáo tóm tắt cá nhân" selected>Vở ghi chép / Báo cáo cá nhân</option>
              <option value="Sơ đồ tư duy (Mindmap) & Trả lời câu hỏi">Sơ đồ tư duy (Mindmap)</option>
              <option value="Bài tập thực hành / File sản phẩm chuyên môn">Bài tập thực hành / File sản phẩm</option>
@@ -6105,7 +6116,7 @@ init();
 
       <div class="field-box" style="margin-top:12px;">
         <label>Thang điểm & Đánh giá (Rubric)</label>
-        <select id="selfStudyRubric" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; font:inherit; outline:none; background:#fff;">
+        <select id="selfStudyRubric" style="width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; font:inherit; outline:none; background:var(--surface); color:var(--text);">
            <option value="Thang điểm 10 chi tiết (Đúng hạn 2đ, Độ chính xác 4đ, Vận dụng 3đ, Hình thức 1đ)" selected>Kèm Bảng tiêu chí đánh giá (Rubric 10 điểm)</option>
            <option value="Đánh giá Đạt / Không đạt (Chuyên cần & Hoàn thành nhiệm vụ)">Đánh giá Đạt / Không đạt (Chuyên cần)</option>
            <option value="Không kèm bảng điểm (Chỉ phiếu hướng dẫn học tập)">Chỉ lập phiếu hướng dẫn (Không kèm điểm)</option>
@@ -6122,7 +6133,7 @@ init();
     <!-- Right Panel: Output -->
     <div class="panel" style="flex:2;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
-         <h3 style="margin:0;"><i class="fas fa-file-alt" style="color:#16469d;"></i> Xem trước Phiếu hướng dẫn tự học</h3>
+         <h3 style="margin:0;">Xem trước phiếu hướng dẫn tự học</h3>
          <div class="toolbar" style="display:flex; gap:10px;">
            <button class="btn btn-secondary" onclick="exportSelfStudyWord()"><i class="far fa-file-word"></i> Xuất Word</button>
            <button class="btn btn-secondary" onclick="exportSelfStudyPdf()"><i class="far fa-file-pdf"></i> Xuất PDF</button>
@@ -6442,7 +6453,7 @@ window.addEventListener("message", async e => {
                       title: 'Đã lưu thành công!',
                       text: 'Giáo án đã được lưu thành công vào cơ sở dữ liệu!',
                       icon: 'success',
-                      confirmButtonColor: '#16469d',
+                      confirmButtonColor: '#0B4DA2',
                       confirmButtonText: 'Đã hiểu'
                   });
               } else {
@@ -6454,7 +6465,7 @@ window.addEventListener("message", async e => {
                       title: 'Lỗi lưu giáo án',
                       text: 'Không thể lưu giáo án vào hệ thống.',
                       icon: 'error',
-                      confirmButtonColor: '#16469d'
+                      confirmButtonColor: '#0B4DA2'
                   });
               } else {
                   alert("Lỗi khi lưu giáo án.");
@@ -6467,7 +6478,7 @@ window.addEventListener("message", async e => {
                   title: 'Lỗi kết nối',
                   text: 'Lỗi mạng khi lưu giáo án: ' + err.message,
                   icon: 'error',
-                  confirmButtonColor: '#16469d'
+                  confirmButtonColor: '#0B4DA2'
               });
           } else {
               alert("Lỗi mạng khi lưu giáo án.");
@@ -6547,7 +6558,7 @@ window.addEventListener("message", async e => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || data.error || 'Lỗi gửi duyệt');
         
-        Swal.fire({ text: 'Đã xuất PDF và gửi duyệt thành công!', icon: 'success', confirmButtonColor: '#16469d' });
+        Swal.fire({ text: 'Đã xuất PDF và gửi duyệt thành công!', icon: 'success', confirmButtonColor: '#0B4DA2' });
         
         // Update badge
         const st = document.getElementById('transferStatus');
@@ -6648,7 +6659,7 @@ window.addEventListener("message", async e => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || data.error || 'Lỗi chia sẻ');
         
-        Swal.fire({ text: data.is_public ? 'Đã công khai giáo án lên Thư viện!' : 'Đã gỡ giáo án khỏi Thư viện.', icon: 'success', confirmButtonColor: '#16469d' });
+        Swal.fire({ text: data.is_public ? 'Đã công khai giáo án lên Thư viện!' : 'Đã gỡ giáo án khỏi Thư viện.', icon: 'success', confirmButtonColor: '#0B4DA2' });
     } catch(err) {
         Swal.fire({ text: err.message, icon: 'error' });
     }
